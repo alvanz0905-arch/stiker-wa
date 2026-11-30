@@ -1,0 +1,12 @@
+{
+  "name": "stiker-wa-kirim",
+  "private": true,
+  "type": "module",
+  "description": "Kirim stiker gerak & stiker bersuara ke WhatsApp lewat Baileys (perangkat tertaut)",
+  "dependencies": {
+    "@whiskeysockets/baileys": "6.7.24",
+    "pino": "9.6.0",
+    "qrcode": "1.5.4",
+    "protobufjs": "^7.4.0"
+  }
+}

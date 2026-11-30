@@ -3,3 +3,10 @@ tmp/
 node_modules/
 *.mp4
 *.webm
+auth/
+auth-bak/
+qr.png
+raw-*.bin
+pesan-*.json
+*.ogg
+node_modules/

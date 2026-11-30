@@ -24,8 +24,21 @@ node buat-stiker.mjs "https://www.tiktok.com/@akun/video/123" 0:03 0:08 crop luc
 ```
 Hasil: `out/lucu.webp` — 512×512, animasi, ≤ 500 KB (syarat stiker gerak WhatsApp). Skrip otomatis menurunkan fps/kualitas sampai ukurannya muat.
 
+## Kirim ke WhatsApp (stiker gerak & stiker BERSUARA)
+WhatsApp Web tidak bisa mengirim stiker gerak dari file (hasilnya jadi gambar diam), jadi pengiriman pakai [Baileys](https://github.com/WhiskeySockets/Baileys) sebagai perangkat tertaut.
+```bash
+cd kirim && npm install
+node stiker.mjs kode 62812xxxx            # kode tautan 8 huruf → HP: Perangkat tertaut → Tautkan dengan nomor telepon
+node stiker.mjs kirim 62812xxxx ../out/lucu.webp                 # stiker gerak
+node suara.mjs   62812xxxx ../out/lucu.webp video-atau-audio.mp4 0:29 4   # stiker BERSUARA (audio maks 10 detik)
+```
+**Cara kerja stiker bersuara** (hasil bedah pesan asli, belum ada di library mana pun): `Message.134` (FutureProof) → `.1` Message → `.26` StickerMessage biasa yang di dalamnya ada field `26` = AudioMessage (ogg/opus + waveform). Byte field ini disusun manual karena proto Baileys belum mengenalnya. Alat bedahnya: `kirim/bedah-raw.mjs`.
+
+Kalau penerima melihat "Menunggu pesan ini": skrip sudah menunggu 40 detik untuk menjawab permintaan kirim-ulang; kalau masih, hapus `auth/session-*` (sesi enkripsi rusak, error "Bad MAC") lalu kirim lagi.
+
+⚠️ Baileys bukan API resmi WhatsApp. Pakai wajar, jangan untuk spam.
+
 ## Catatan
-- Stiker bersuara belum didukung (WhatsApp Web belum stabil untuk itu).
 - Pakai hanya untuk video yang boleh kamu pakai; hormati hak cipta pembuat aslinya.
 
 Lisensi: MIT
