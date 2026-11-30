@@ -10,6 +10,7 @@
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
+import { tempelKredit } from './exif.mjs';
 
 const DIR = path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1'));
 const OUT = path.join(DIR, 'out');
@@ -67,5 +68,6 @@ for (const [fps, q] of [[15, 60], [12, 50], [10, 40], [10, 30], [8, 25], [8, 15]
     break;
   }
 }
+tempelKredit(hasil, { paket: process.env.STIKER_PAKET || 'Stiker Axel', pembuat: process.env.STIKER_PEMBUAT || '@alvan_zm' });
 if (!ok) console.warn('PERINGATAN: masih > 500 KB, WhatsApp mungkin menolak. Pendekkan durasi.');
 console.log('HASIL', hasil);

@@ -38,9 +38,18 @@ node suara.mjs   62812xxxx ../out/lucu.webp video-atau-audio.mp4 0:29 4   # stik
 Pelajaran dari uji coba (30 Nov 2026):
 - **"Menunggu pesan ini"** = sesi enkripsi rusak (error "Bad MAC"). `suara.mjs` otomatis membuang `auth/session-*` & `sender-*` sebelum kirim dan tetap hidup 40 detik untuk menjawab permintaan kirim-ulang.
 - **Stiker muncul tapi suara "tidak bisa diputar"** = file ogg dengan waktu mulai negatif (terjadi kalau dipotong dari detik 0). Diperbaiki dengan `asetpts=PTS-STARTPTS` + `-avoid_negative_ts make_zero`.
-- Audio 10 detik terbukti bisa; panjang maksimal pastinya belum diuji ulang setelah perbaikan di atas.
+- Audio **30 detik** terbukti bisa diputar di HP (30 Nov 2026).
 
 ⚠️ Baileys bukan API resmi WhatsApp. Pakai wajar, jangan untuk spam.
+
+## Satu perintah
+```bash
+node kirim/sekali-jalan.mjs 62812xxxx "https://tiktok.com/..." 0:05 0:09 kotak:150:230:420 0:00 30
+```
+Bikin stiker → tempel kredit → kirim sebagai stiker bersuara (30 detik). Tanpa 2 argumen terakhir = stiker gerak tanpa suara.
+
+## Kredit di stiker
+Tiap stiker otomatis diberi EXIF WhatsApp: nama paket **Stiker Axel** & pembuat **@alvan_zm** (muncul saat orang menyimpan stiker). Ganti lewat env `STIKER_PAKET` / `STIKER_PEMBUAT`, atau manual: `node exif.mjs file.webp "Nama Paket" "Pembuat"`.
 
 ## Catatan
 - Pakai hanya untuk video yang boleh kamu pakai; hormati hak cipta pembuat aslinya.
