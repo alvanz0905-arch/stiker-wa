@@ -3,7 +3,8 @@
 // Pemakaian:
 //   node buat-stiker.mjs <link-atau-file> [mulai] [sampai] [crop|fit] [nama]
 //   mulai/sampai: detik atau m:ss (mis. 2, 0:02, 1:05). Kosong = dari awal / sampai 6 detik.
-//   crop = potong tengah jadi kotak (cocok video tegak), fit = utuh dengan pinggir transparan.
+//   crop = potong tengah jadi kotak, atas / bawah = potong kotak di bagian atas / bawah video tegak,
+//   fit = utuh dengan pinggir transparan.
 // Hasil: out/<nama>.webp (512×512, animasi, ≤ 500 KB — syarat stiker gerak WhatsApp).
 // Butuh: yt-dlp & ffmpeg di PATH.
 import { execFileSync } from 'node:child_process';
@@ -31,7 +32,7 @@ let sampai = detik(sampaiArg) ?? mulai + 6;
 // stiker gerak WA: durasi pendek supaya muat ≤ 500 KB
 const MAKS = 8;
 if (sampai - mulai > MAKS) sampai = mulai + MAKS;
-const gaya = gayaArg === 'fit' ? 'fit' : 'crop';
+const gaya = ['fit', 'atas', 'bawah'].includes(gayaArg) ? gayaArg : 'crop';
 const nama = (namaArg || `stiker-${Date.now()}`).replace(/[^\w.-]+/g, '_');
 
 const run = (cmd, args) => execFileSync(cmd, args, { stdio: ['ignore', 'pipe', 'pipe'] }).toString();
@@ -50,12 +51,12 @@ const durasi = sampai - mulai;
 
 // 2) ubah ke webp animasi 512×512, cari kualitas/fps yang muat ≤ 500 KB
 const vf = (fps) =>
-  gaya === 'crop'
-    ? `fps=${fps},scale=512:512:force_original_aspect_ratio=increase,crop=512:512`
-    : `fps=${fps},scale=512:512:force_original_aspect_ratio=decrease,pad=512:512:(ow-iw)/2:(oh-ih)/2:color=0x00000000,format=rgba`;
+  gaya === 'fit'
+    ? `fps=${fps},scale=512:512:force_original_aspect_ratio=decrease,pad=512:512:(ow-iw)/2:(oh-ih)/2:color=0x00000000,format=rgba`
+    : `fps=${fps},scale=512:512:force_original_aspect_ratio=increase,crop=512:512:(iw-512)/2:${gaya === 'atas' ? '0' : gaya === 'bawah' ? 'ih-512' : '(ih-512)/2'}`;
 const hasil = path.join(OUT, `${nama}.webp`);
 let ok = false;
-for (const [fps, q] of [[15, 60], [12, 50], [10, 40], [10, 30], [8, 25]]) {
+for (const [fps, q] of [[15, 60], [12, 50], [10, 40], [10, 30], [8, 25], [8, 15], [6, 12]]) {
   run('ffmpeg', ['-v', 'error', '-y', '-ss', String(potongMulai), '-t', String(durasi), '-i', video, '-vf', vf(fps), '-an', '-c:v', 'libwebp', '-lossless', '0', '-q:v', String(q), '-compression_level', '6', '-loop', '0', '-preset', 'picture', hasil]);
   const kb = fs.statSync(hasil).size / 1024;
   console.log(`coba fps ${fps} q ${q}: ${kb.toFixed(0)} KB`);

@@ -8,12 +8,13 @@ Bikin stiker WhatsApp (gerak) dari link video — TikTok, Instagram, YouTube, X,
 
 ## Pakai
 ```bash
-node buat-stiker.mjs <link-atau-file> [mulai] [sampai] [crop|fit] [nama]
+node buat-stiker.mjs <link-atau-file> [mulai] [sampai] [crop|atas|bawah|fit] [nama]
 ```
 | Argumen | Isi |
 |---|---|
 | `mulai` / `sampai` | detik atau `m:ss` (mis. `2`, `0:02`, `1:05`). Kosong = dari awal, 6 detik. Maks 8 detik per stiker |
-| `crop` | potong tengah jadi kotak (cocok video tegak) — bawaan |
+| `crop` | potong tengah jadi kotak — bawaan |
+| `atas` / `bawah` | potong kotak di bagian atas / bawah (video tegak berisi 2 bagian, mis. reaksi) |
 | `fit` | gambar utuh, pinggir transparan |
 | `nama` | nama file hasil (opsional) |
 
