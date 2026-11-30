@@ -19,10 +19,11 @@ const jid = tujuan.includes('@') ? tujuan : `${tujuan.replace(/\D/g, '')}@s.what
 
 // 1) audio → ogg/opus mono, maks 30 detik
 const ogg = path.join(DIR, `suara-${Date.now()}.ogg`);
-execFileSync('ffmpeg', ['-v', 'error', '-y', '-ss', String(mulai), '-t', String(Math.min(30, Number(durasi))), '-i', audioSrc, '-vn', '-ac', '1', '-ar', '48000', '-c:a', 'libopus', '-b:a', '48k', ogg]);
+execFileSync('ffmpeg', ['-v', 'error', '-y', '-ss', String(mulai), '-t', String(Math.min(30, Number(durasi))), '-i', audioSrc, '-vn', '-af', 'asetpts=PTS-STARTPTS', '-ac', '1', '-ar', '48000', '-c:a', 'libopus', '-b:a', '48k', '-avoid_negative_ts', 'make_zero', ogg]);
 const detik = Math.round(Number(execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', ogg]).toString()) || 1);
 
-// 2) sambung
+// 2) sambung — sesi enkripsi lama sering rusak (Bad MAC → "Menunggu pesan ini"), jadi dibuang dulu tiap kirim
+for (const f of fs.readdirSync(path.join(DIR, 'auth'))) if (/^(session|sender)-/.test(f)) fs.unlinkSync(path.join(DIR, 'auth', f));
 const { state, saveCreds } = await useMultiFileAuthState(path.join(DIR, 'auth'));
 const { version } = await fetchLatestBaileysVersion().catch(() => ({}));
 const terkirim = new Map(); // untuk balas permintaan kirim-ulang (retry) dari HP penerima

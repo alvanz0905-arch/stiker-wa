@@ -35,7 +35,10 @@ node suara.mjs   62812xxxx ../out/lucu.webp video-atau-audio.mp4 0:29 4   # stik
 ```
 **Cara kerja stiker bersuara** (hasil bedah pesan asli, belum ada di library mana pun): `Message.134` (FutureProof) → `.1` Message → `.26` StickerMessage biasa yang di dalamnya ada field `26` = AudioMessage (ogg/opus + waveform). Byte field ini disusun manual karena proto Baileys belum mengenalnya. Alat bedahnya: `kirim/bedah-raw.mjs`.
 
-Kalau penerima melihat "Menunggu pesan ini": skrip sudah menunggu 40 detik untuk menjawab permintaan kirim-ulang; kalau masih, hapus `auth/session-*` (sesi enkripsi rusak, error "Bad MAC") lalu kirim lagi.
+Pelajaran dari uji coba (30 Nov 2026):
+- **"Menunggu pesan ini"** = sesi enkripsi rusak (error "Bad MAC"). `suara.mjs` otomatis membuang `auth/session-*` & `sender-*` sebelum kirim dan tetap hidup 40 detik untuk menjawab permintaan kirim-ulang.
+- **Stiker muncul tapi suara "tidak bisa diputar"** = file ogg dengan waktu mulai negatif (terjadi kalau dipotong dari detik 0). Diperbaiki dengan `asetpts=PTS-STARTPTS` + `-avoid_negative_ts make_zero`.
+- Audio 10 detik terbukti bisa; panjang maksimal pastinya belum diuji ulang setelah perbaikan di atas.
 
 ⚠️ Baileys bukan API resmi WhatsApp. Pakai wajar, jangan untuk spam.
 
