@@ -12,14 +12,14 @@ import pino from 'pino';
 const DIR = path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1'));
 const [tujuan, webp, audioSrc, mulai = '0', durasi = '10'] = process.argv.slice(2);
 if (!tujuan || !webp || !audioSrc) {
-  console.error('pakai: node suara.mjs <nomor> <stiker.webp> <audio> [mulai] [durasi≤10]');
+  console.error('pakai: node suara.mjs <nomor> <stiker.webp> <audio> [mulai] [durasi≤30]');
   process.exit(1);
 }
 const jid = tujuan.includes('@') ? tujuan : `${tujuan.replace(/\D/g, '')}@s.whatsapp.net`;
 
-// 1) audio → ogg/opus mono, maks 10 detik (batas stiker bersuara WA)
+// 1) audio → ogg/opus mono, maks 30 detik
 const ogg = path.join(DIR, `suara-${Date.now()}.ogg`);
-execFileSync('ffmpeg', ['-v', 'error', '-y', '-ss', String(mulai), '-t', String(Math.min(10, Number(durasi))), '-i', audioSrc, '-vn', '-ac', '1', '-ar', '48000', '-c:a', 'libopus', '-b:a', '48k', ogg]);
+execFileSync('ffmpeg', ['-v', 'error', '-y', '-ss', String(mulai), '-t', String(Math.min(30, Number(durasi))), '-i', audioSrc, '-vn', '-ac', '1', '-ar', '48000', '-c:a', 'libopus', '-b:a', '48k', ogg]);
 const detik = Math.round(Number(execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', ogg]).toString()) || 1);
 
 // 2) sambung

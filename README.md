@@ -16,6 +16,7 @@ node buat-stiker.mjs <link-atau-file> [mulai] [sampai] [crop|atas|bawah|fit] [na
 | `crop` | potong tengah jadi kotak — bawaan |
 | `atas` / `bawah` | potong kotak di bagian atas / bawah (video tegak berisi 2 bagian, mis. reaksi) |
 | `fit` | gambar utuh, pinggir transparan |
+| `kotak:X:Y:S` | potong kotak S×S piksel mulai titik (X,Y) di video asli — buat fokus ke 1 orang (mis. penyanyi) |
 | `nama` | nama file hasil (opsional) |
 
 Contoh:
@@ -30,7 +31,7 @@ WhatsApp Web tidak bisa mengirim stiker gerak dari file (hasilnya jadi gambar di
 cd kirim && npm install
 node stiker.mjs kode 62812xxxx            # kode tautan 8 huruf → HP: Perangkat tertaut → Tautkan dengan nomor telepon
 node stiker.mjs kirim 62812xxxx ../out/lucu.webp                 # stiker gerak
-node suara.mjs   62812xxxx ../out/lucu.webp video-atau-audio.mp4 0:29 4   # stiker BERSUARA (audio maks 10 detik)
+node suara.mjs   62812xxxx ../out/lucu.webp video-atau-audio.mp4 0:29 4   # stiker BERSUARA (audio maks 30 detik, gambar tetap muter)
 ```
 **Cara kerja stiker bersuara** (hasil bedah pesan asli, belum ada di library mana pun): `Message.134` (FutureProof) → `.1` Message → `.26` StickerMessage biasa yang di dalamnya ada field `26` = AudioMessage (ogg/opus + waveform). Byte field ini disusun manual karena proto Baileys belum mengenalnya. Alat bedahnya: `kirim/bedah-raw.mjs`.
 
