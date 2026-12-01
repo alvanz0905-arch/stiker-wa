@@ -1,0 +1,71 @@
+// Pemroses antrian web editor (dijalankan Axel di laptop; alamat & kunci di web/kunci.local.json, tidak ikut ke repo).
+//   node kirim/antrian.mjs daftar            → request yang belum dikerjakan
+//   node kirim/antrian.mjs buat <id>         → ambil video, bikin stiker + gambar pratinjau (belum diposting, untuk dicek dulu)
+//   node kirim/antrian.mjs posting <id>      → kirim ke saluran (env STIKER_SALURAN, STIKER_KIRIM_DIR) lalu tandai selesai
+//   node kirim/antrian.mjs tolak <id> <alasan>
+import { execFileSync } from 'node:child_process';
+import fs from 'node:fs';
+import path from 'node:path';
+
+const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')), '..');
+const ANTRI = path.join(ROOT, 'antrian');
+const { api, key } = JSON.parse(fs.readFileSync(path.join(ROOT, 'web', 'kunci.local.json'), 'utf8'));
+const KIRIM = process.env.STIKER_KIRIM_DIR || path.join(ROOT, 'kirim');
+const [cmd, id, ...sisa] = process.argv.slice(2);
+if (id && !/^R\d{12}$/.test(id)) throw new Error('id tidak sah');
+
+const panggil = async (o) => {
+  const r = await fetch(`${api}?${new URLSearchParams({ key, ...o })}`);
+  const j = await r.json();
+  if (!j.ok) throw new Error(j.pesan);
+  return j;
+};
+const run = (c, a, o = {}) => execFileSync(c, a, { encoding: 'utf8', ...o });
+const punyaSuara = (f) => run('ffprobe', ['-v', 'error', '-select_streams', 'a', '-show_entries', 'stream=index', '-of', 'csv=p=0', f]).trim() !== '';
+const meta = () => path.join(ANTRI, `${id}.json`);
+
+if (cmd === 'daftar') {
+  const { rows } = await panggil({ aksi: 'antrian' });
+  for (const r of rows) console.log(r.id, '|', r.link || 'upload', '|', `${r.mulai}-${r.selesai}`, r.gaya, 'suara', r.suara, '|', r.nama);
+  console.log(`${rows.length} request`);
+} else if (cmd === 'buat') {
+  fs.mkdirSync(ANTRI, { recursive: true });
+  const r = (await panggil({ aksi: 'antrian' })).rows.find((x) => x.id === id);
+  if (!r) throw new Error('request tidak ada / sudah dikerjakan');
+  let mulai = Number(r.mulai), selesai = Number(r.selesai);
+  let src;
+  if (r.file_id) {
+    const f = await panggil({ aksi: 'file', id: r.file_id });
+    src = path.join(ANTRI, `${id}.src`);
+    fs.writeFileSync(src, Buffer.from(f.data, 'base64'));
+    if (f.mime.startsWith('image/')) { // gambar → video 2 detik
+      const v = path.join(ANTRI, `${id}.mkv`);
+      run('ffmpeg', ['-v', 'error', '-y', '-i', src, '-vf', 'loop=loop=23:size=1:start=0,fps=12', '-frames:v', '24', '-c:v', 'ffv1', v]);
+      src = v; mulai = 0; selesai = 2;
+    }
+  } else {
+    src = path.join(ANTRI, `${id}.mp4`);
+    run('yt-dlp', ['-q', '--no-playlist', '--max-filesize', '300M', '--match-filter', '!is_live', '-f', 'bv*[height<=720]+ba/b[height<=720]/b', '--download-sections', `*${mulai}-${selesai + 1}`, '--force-keyframes-at-cuts', '--merge-output-format', 'mp4', '-o', src, '--', r.link]);
+    selesai -= mulai; mulai = 0; // hasil unduhan sudah terpotong
+  }
+  const gaya = r.gaya === 'kotak' ? `kotak:${Math.round(r.crop_x)}:${Math.round(r.crop_y)}:${Math.max(16, Math.round(r.crop_s))}` : r.gaya;
+  console.log(run('node', [path.join(ROOT, 'buat-stiker.mjs'), src, String(mulai), String(selesai), gaya, id]));
+  const d = selesai - mulai;
+  const cek = path.join(ANTRI, `${id}-cek.jpg`); // 4 cuplikan berjejer untuk dicek isinya
+  run('ffmpeg', ['-v', 'error', '-y', '-ss', String(mulai), '-t', String(d), '-i', src, '-vf', `fps=4/${d},scale=-2:360,tile=4x1`, '-frames:v', '1', cek]);
+  const suara = r.suara === 'ya' && punyaSuara(src);
+  fs.writeFileSync(meta(), JSON.stringify({ id, src, mulai, d, suara, nama: String(r.nama).replace(/^'/, ''), webp: path.join(ROOT, 'out', `${id}.webp`) }));
+  console.log('CEK', cek, '| suara', suara, '| kredit', r.nama);
+} else if (cmd === 'posting') {
+  const m = JSON.parse(fs.readFileSync(meta(), 'utf8'));
+  const sal = process.env.STIKER_SALURAN;
+  if (!sal) throw new Error('STIKER_SALURAN belum diisi');
+  const a = m.suara ? ['suara.mjs', sal, m.webp, m.src, String(m.mulai), String(Math.min(30, m.d))] : ['stiker.mjs', 'kirim', sal, m.webp];
+  const h = run('node', a, { cwd: KIRIM });
+  console.log(h);
+  if (!/TERKIRIM/.test(h)) throw new Error('tidak terkirim');
+  await panggil({ aksi: 'tandai', id, status: 'selesai' });
+} else if (cmd === 'tolak') {
+  await panggil({ aksi: 'tandai', id, status: 'ditolak', catatan: sisa.join(' ') });
+  console.log('ditolak', id);
+} else console.log('daftar | buat <id> | posting <id> | tolak <id> <alasan>');

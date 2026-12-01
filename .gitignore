@@ -10,3 +10,5 @@ raw-*.bin
 pesan-*.json
 *.ogg
 node_modules/
+web/kunci.local.json
+antrian/
