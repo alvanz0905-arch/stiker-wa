@@ -15,7 +15,10 @@ const [cmd, id, ...sisa] = process.argv.slice(2);
 if (id && !/^R\d{12}$/.test(id)) throw new Error('id tidak sah');
 
 const panggil = async (o) => {
-  const r = await fetch(`${api}?${new URLSearchParams({ key, ...o })}`);
+  let r;
+  for (let i = 0; ; i++) { // internet kadang putus: coba lagi
+    try { r = await fetch(`${api}?${new URLSearchParams({ key, ...o })}`); break; } catch (e) { if (i >= 4) throw e; await new Promise((ok) => setTimeout(ok, 5000)); }
+  }
   const j = await r.json();
   if (!j.ok) throw new Error(j.pesan);
   return j;
@@ -58,6 +61,11 @@ if (cmd === 'daftar') {
   console.log('CEK', cek, '| suara', suara, '| kredit', r.nama);
 } else if (cmd === 'posting') {
   const m = JSON.parse(fs.readFileSync(meta(), 'utf8'));
+  if (m.terkirim) { // sudah tampil di saluran, tinggal menandai (jangan kirim dobel)
+    await panggil({ aksi: 'tandai', id, status: 'selesai' });
+    console.log('sudah terkirim sebelumnya, ditandai selesai');
+    process.exit(0);
+  }
   const sal = process.env.STIKER_SALURAN;
   if (!sal) throw new Error('STIKER_SALURAN belum diisi');
   const a = m.suara ? ['suara.mjs', sal, m.webp, m.src, String(m.mulai), String(Math.min(30, m.d))] : ['stiker.mjs', 'kirim', sal, m.webp];
@@ -72,6 +80,7 @@ if (cmd === 'daftar') {
   const h = run('node', a, { cwd: KIRIM });
   console.log(h);
   if (!/TERKIRIM/.test(h)) throw new Error('tidak terkirim');
+  fs.writeFileSync(meta(), JSON.stringify({ ...m, terkirim: Date.now() }));
   fs.writeFileSync(fj, String(Date.now()));
   await panggil({ aksi: 'tandai', id, status: 'selesai' });
 } else if (cmd === 'tolak') {
