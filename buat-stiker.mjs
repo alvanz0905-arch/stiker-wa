@@ -30,10 +30,11 @@ const detik = (s) => {
 };
 const mulai = detik(mulaiArg) ?? 0;
 let sampai = detik(sampaiArg) ?? mulai + 6;
-// stiker gerak WA: durasi pendek supaya muat ≤ 500 KB
-const MAKS = 8;
+const MAKS = Number(process.env.STIKER_MAKS_DETIK || 30);
+// ≤8 dtk muat 500 KB; yang panjang boleh sampai 950 KB (contoh stiker suara di saluran lain ±955 KB)
+const MAKS_KB = Number(process.env.STIKER_MAKS_KB || 0);
 if (sampai - mulai > MAKS) sampai = mulai + MAKS;
-const gaya = ['fit', 'atas', 'bawah'].includes(gayaArg) || /^kotak:\d+:\d+:\d+$/.test(gayaArg) ? gayaArg : 'crop';
+const gaya = ['fit', 'atas', 'bawah'].includes(gayaArg) || /^kotak:\d+:\d+:\d+(:\d+)?$/.test(gayaArg) ? gayaArg : 'crop';
 const nama = (namaArg || `stiker-${Date.now()}`).replace(/[^\w.-]+/g, '_');
 
 const run = (cmd, args) => execFileSync(cmd, args, { stdio: ['ignore', 'pipe', 'pipe'] }).toString();
@@ -53,21 +54,23 @@ const durasi = sampai - mulai;
 // 2) ubah ke webp animasi 512×512, cari kualitas/fps yang muat ≤ 500 KB
 const vf = (fps) =>
   gaya.startsWith('kotak:')
-    ? (() => { const [, x, y, sz] = gaya.split(':'); return `fps=${fps},crop=${sz}:${sz}:${x}:${y},scale=512:512`; })()
+    ? (() => { const [, x, y, w, h = w] = gaya.split(':'); return w === h ? `fps=${fps},crop=${w}:${w}:${x}:${y},scale=512:512` : `fps=${fps},crop=${w}:${h}:${x}:${y},scale=512:512:force_original_aspect_ratio=decrease,format=rgba,pad=512:512:(ow-iw)/2:(oh-ih)/2:color=0x00000000`; })()
     : gaya === 'fit'
     ? `fps=${fps},scale=512:512:force_original_aspect_ratio=decrease,pad=512:512:(ow-iw)/2:(oh-ih)/2:color=0x00000000,format=rgba`
     : `fps=${fps},scale=512:512:force_original_aspect_ratio=increase,crop=512:512:(iw-512)/2:${gaya === 'atas' ? '0' : gaya === 'bawah' ? 'ih-512' : '(ih-512)/2'}`;
 const hasil = path.join(OUT, `${nama}.webp`);
 let ok = false;
-for (const [fps, q] of [[15, 60], [12, 50], [10, 40], [10, 30], [8, 25], [8, 15], [6, 12]]) {
+const batas = MAKS_KB || (durasi > 8 ? 950 : 500);
+const tangga = [[15, 60], [12, 50], [10, 40], [10, 30], [8, 25], [8, 15], [6, 12], [5, 8], [4, 5], [3, 3]].slice(durasi > 12 ? 1 : 0);
+for (const [fps, q] of tangga) {
   run('ffmpeg', ['-v', 'error', '-y', '-ss', String(potongMulai), '-t', String(durasi), '-i', video, '-vf', vf(fps), '-an', '-c:v', 'libwebp', '-lossless', '0', '-q:v', String(q), '-compression_level', '6', '-loop', '0', '-preset', 'picture', hasil]);
   const kb = fs.statSync(hasil).size / 1024;
   console.log(`coba fps ${fps} q ${q}: ${kb.toFixed(0)} KB`);
-  if (kb <= 500) {
+  if (kb <= batas) {
     ok = true;
     break;
   }
 }
 tempelKredit(hasil, { paket: process.env.STIKER_PAKET || 'Stiker Axel', pembuat: process.env.STIKER_PEMBUAT || '@alvan_zm' });
-if (!ok) console.warn('PERINGATAN: masih > 500 KB, WhatsApp mungkin menolak. Pendekkan durasi.');
+if (!ok) console.warn(`PERINGATAN: masih > ${batas} KB, WhatsApp mungkin menolak. Pendekkan durasi.`);
 console.log('HASIL', hasil);

@@ -43,6 +43,9 @@
   .links a { flex:1; text-align:center; padding:12px; border-radius:12px; text-decoration:none; font-weight:700; }
   .wa { background:#25d366; color:#fff; }
   .sw { background:var(--accent2); color:#3b2a00; }
+  .modes { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; justify-content:center; }
+  .modes button { padding:8px 11px; border-radius:99px; border:1px solid var(--line); background:transparent; color:var(--ink); font-size:13px; font-weight:600; cursor:pointer; }
+  .modes button.on { background:var(--accent2); color:#3b2a00; border-color:var(--accent2); }
   ul.rules { margin:6px 0 0; padding-left:18px; color:var(--muted); font-size:14px; }
   .hide { display:none !important; }
 </style>
@@ -70,10 +73,17 @@
         <img id="pic" alt="" class="hide">
         <div class="box" id="box"><div class="h" id="handle"></div></div>
       </div>
-      <div class="hint" id="cropHint" style="display:none">2. Geser kotak kuning ke bagian yang mau dijadiin stiker, tarik bulatan pojok buat ubah ukuran.</div>
+      <div id="modes" class="modes hide">
+        <button type="button" data-r="0" class="on">✋ Bebas</button>
+        <button type="button" data-r="1">⬜ Persegi</button>
+        <button type="button" data-r="1.7778">🖥️ Landscape</button>
+        <button type="button" data-r="0.5625">📱 Portrait</button>
+        <button type="button" data-r="-1">🖼️ Utuh</button>
+      </div>
+      <div class="hint" id="cropHint" style="display:none">2. Geser kotak kuning ke bagian yang mau dijadiin stiker, tarik bulatan pojok buat ubah ukuran. Bentuknya bisa dipilih di atas.</div>
 
       <div id="trim" class="hide">
-        <label class="t">3. Pilih detik (maks 8 detik)</label>
+        <label class="t">3. Pilih detik (maks 30 detik)</label>
         <div class="row"><span>Mulai <span class="time" id="lStart">0:00</span></span><span style="text-align:right">Selesai <span class="time" id="lEnd">0:06</span></span></div>
         <input type="range" id="rStart" min="0" step="0.1" value="0">
         <input type="range" id="rEnd" min="0" step="0.1" value="6">
@@ -91,7 +101,7 @@
     <div id="pLink" class="hide">
       <label class="t">1. Link video (TikTok / YouTube / IG / FB)</label>
       <input type="url" id="link" placeholder="https://vt.tiktok.com/...">
-      <label class="t">2. Detik yang diambil (maks 8 detik)</label>
+      <label class="t">2. Detik yang diambil (maks 30 detik)</label>
       <div class="row">
         <input type="text" id="lkStart" placeholder="mulai, mis. 0:05" inputmode="numeric">
         <input type="text" id="lkEnd" placeholder="selesai, mis. 0:10" inputmode="numeric">
@@ -151,27 +161,44 @@
   const fmt = (s) => { s = Math.max(0, s); const m = Math.floor(s / 60); return m + ':' + (s % 60).toFixed(1).padStart(4, '0'); };
 
   // kotak crop (koordinat tampilan, px)
-  let bx = 0, by = 0, bs = 100;
+  let bx = 0, by = 0, bw = 100, bh = 100, ratio = 0; // ratio 0 = bebas, -1 = utuh, lainnya = lebar/tinggi
   const media = () => (isImg ? pic : vid);
-  const drawBox = () => { box.style.left = bx + 'px'; box.style.top = by + 'px'; box.style.width = bs + 'px'; box.style.height = bs + 'px'; };
-  const resetBox = () => { const r = media().getBoundingClientRect(); bs = Math.min(r.width, r.height); bx = (r.width - bs) / 2; by = (r.height - bs) / 2; drawBox(); };
-  const clampBox = () => { const r = media().getBoundingClientRect(); bs = Math.max(40, Math.min(bs, r.width, r.height)); bx = Math.max(0, Math.min(bx, r.width - bs)); by = Math.max(0, Math.min(by, r.height - bs)); drawBox(); };
+  const drawBox = () => { box.style.left = bx + 'px'; box.style.top = by + 'px'; box.style.width = bw + 'px'; box.style.height = bh + 'px'; };
+  const resetBox = () => {
+    const r = media().getBoundingClientRect(); bw = r.width; bh = r.height;
+    if (ratio > 0) { if (bw / bh > ratio) bw = bh * ratio; else bh = bw / ratio; }
+    else if (ratio === 0) { bw *= 0.8; bh *= 0.8; }
+    bx = (r.width - bw) / 2; by = (r.height - bh) / 2; drawBox();
+  };
+  const clampBox = () => {
+    const r = media().getBoundingClientRect();
+    if (ratio > 0) { bw = Math.max(40, Math.min(bw, r.width - bx, (r.height - by) * ratio)); bh = bw / ratio; }
+    else { bw = Math.max(40, Math.min(bw, r.width - bx)); bh = Math.max(40, Math.min(bh, r.height - by)); }
+    bx = Math.max(0, Math.min(bx, r.width - bw)); by = Math.max(0, Math.min(by, r.height - bh)); drawBox();
+  };
+  document.querySelectorAll('#modes button').forEach((b) => { b.onclick = () => {
+    document.querySelectorAll('#modes button').forEach((x) => x.classList.toggle('on', x === b));
+    ratio = +b.dataset.r; $('handle').classList.toggle('hide', ratio === -1); resetBox();
+  }; });
   let drag = null;
-  box.addEventListener('pointerdown', (e) => { drag = { mode: e.target.id === 'handle' ? 'size' : 'move', x: e.clientX, y: e.clientY, bx, by, bs }; box.setPointerCapture(e.pointerId); e.preventDefault(); });
+  box.addEventListener('pointerdown', (e) => { drag = { mode: e.target.id === 'handle' ? 'size' : 'move', x: e.clientX, y: e.clientY, bx, by, bw, bh }; box.setPointerCapture(e.pointerId); e.preventDefault(); });
   box.addEventListener('pointermove', (e) => {
-    if (!drag) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
-    if (drag.mode === 'move') { bx = drag.bx + dx; by = drag.by + dy; } else { bs = drag.bs + Math.max(dx, dy); }
+    if (!drag || ratio === -1) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y, r = media().getBoundingClientRect();
+    if (drag.mode === 'move') { bx = Math.max(0, Math.min(drag.bx + dx, r.width - bw)); by = Math.max(0, Math.min(drag.by + dy, r.height - bh)); drawBox(); return; }
+    if (ratio > 0) bw = drag.bw + Math.max(dx, dy * ratio); else { bw = drag.bw + dx; bh = drag.bh + dy; }
     clampBox();
   });
   box.addEventListener('pointerup', () => { drag = null; });
-  window.addEventListener('resize', () => { if (stage.style.display === 'block') clampBox(); });
+  box.addEventListener('pointercancel', () => { drag = null; });
+  let lebarLama = innerWidth; // bilah alamat HP ikut memicu resize; kotak hanya diulang kalau lebar layar berubah
+  window.addEventListener('resize', () => { if (innerWidth !== lebarLama) { lebarLama = innerWidth; if (stage.style.display === 'block') resetBox(); } });
 
   $('file').onchange = () => {
     const f = $('file').files[0]; if (!f) return;
     if (f.size > 25 * 1024 * 1024) { show('err', 'Videonya kegedean (maks 25 MB). Potong dulu atau pakai link yaa.'); return; }
     file = f; isImg = f.type.startsWith('image/'); hideMsg();
     const url = URL.createObjectURL(f);
-    stage.style.display = 'block'; $('cropHint').style.display = 'block';
+    stage.style.display = 'block'; $('cropHint').style.display = 'block'; $('modes').classList.remove('hide');
     if (isImg) {
       vid.classList.add('hide'); pic.classList.remove('hide'); $('trim').classList.add('hide');
       pic.onload = () => { natW = pic.naturalWidth; natH = pic.naturalHeight; resetBox(); };
@@ -189,10 +216,11 @@
     }
   };
 
+  const MAKS = 30;
   function syncTrim(changed) {
     let s = +$('rStart').value, e = +$('rEnd').value;
-    if (changed === 'e') { if (e - s > 8) s = e - 8; if (e - s < 1) s = Math.max(0, e - 1); }
-    else { if (e - s > 8) e = s + 8; if (e - s < 1) e = Math.min(+$('rEnd').max, s + 1); }
+    if (changed === 'e') { if (e - s > MAKS) s = e - MAKS; if (e - s < 1) s = Math.max(0, e - 1); }
+    else { if (e - s > MAKS) e = s + MAKS; if (e - s < 1) e = Math.min(+$('rEnd').max, s + 1); }
     $('rStart').value = s; $('rEnd').value = e;
     $('lStart').textContent = fmt(s); $('lEnd').textContent = fmt(e);
   }
@@ -236,7 +264,7 @@
     if (mode === 'up') {
       if (!file) { show('err', 'Pilih video dulu yaa 😊'); return; }
       const r = media().getBoundingClientRect(); const k = natW / r.width;
-      Object.assign(body, { gaya: 'kotak', cropX: Math.round(bx * k), cropY: Math.round(by * (natH / r.height)), cropS: Math.round(bs * k), lebar: natW, tinggi: natH,
+      Object.assign(body, { gaya: 'kotak', cropX: Math.round(bx * k), cropY: Math.round(by * (natH / r.height)), cropS: Math.round(bw * k), cropH: Math.round(bh * (natH / r.height)), lebar: natW, tinggi: natH,
         mulai: isImg ? 0 : +$('rStart').value, selesai: isImg ? 2 : +$('rEnd').value, suara: !isImg && $('sound').checked, mime: file.type, namaFile: file.name });
     } else {
       const link = $('link').value.trim();

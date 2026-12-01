@@ -51,11 +51,14 @@ if (cmd === 'daftar') {
     run('yt-dlp', ['-q', '--no-playlist', '--max-filesize', '300M', '--match-filter', '!is_live', '-f', 'bv*[height<=720]+ba/b[height<=720]/b', '--download-sections', `*${mulai}-${selesai + 1}`, '--force-keyframes-at-cuts', '--merge-output-format', 'mp4', '-o', src, '--', r.link]);
     selesai -= mulai; mulai = 0; // hasil unduhan sudah terpotong
   }
-  const gaya = r.gaya === 'kotak' ? `kotak:${Math.round(r.crop_x)}:${Math.round(r.crop_y)}:${Math.max(16, Math.round(r.crop_s))}` : r.gaya;
+  const n = (v, d = 0) => Math.max(0, Math.round(Number(v) || d));
+  const L = n(r.lebar, 1e6), T = n(r.tinggi, 1e6), cx = Math.min(n(r.crop_x), L - 16), cy = Math.min(n(r.crop_y), T - 16);
+  const cw = Math.min(Math.max(16, n(r.crop_s)), L - cx), ch = Math.min(Math.max(16, n(r.crop_h || r.crop_s)), T - cy);
+  const gaya = r.gaya === 'kotak' ? `kotak:${cx}:${cy}:${cw}:${ch}` : r.gaya;
   console.log(run('node', [path.join(ROOT, 'buat-stiker.mjs'), src, String(mulai), String(selesai), gaya, id]));
   const d = selesai - mulai;
-  const cek = path.join(ANTRI, `${id}-cek.jpg`); // 4 cuplikan berjejer untuk dicek isinya
-  run('ffmpeg', ['-v', 'error', '-y', '-ss', String(mulai), '-t', String(d), '-i', src, '-vf', `fps=4/${d},scale=-2:360,tile=4x1`, '-frames:v', '1', cek]);
+  const cek = path.join(ANTRI, `${id}-cek.jpg`); // 12 cuplikan untuk dicek isinya
+  run('ffmpeg', ['-v', 'error', '-y', '-ss', String(mulai), '-t', String(d), '-i', src, '-vf', `fps=12/${d},scale=-2:260,tile=4x3`, '-frames:v', '1', cek]);
   const suara = r.suara === 'ya' && punyaSuara(src);
   fs.writeFileSync(meta(), JSON.stringify({ id, src, mulai, d, suara, nama: String(r.nama).replace(/^'/, ''), webp: path.join(ROOT, 'out', `${id}.webp`) }));
   console.log('CEK', cek, '| suara', suara, '| kredit', r.nama);

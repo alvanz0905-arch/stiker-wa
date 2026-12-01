@@ -9,11 +9,12 @@ const NAMA_FOLDER = 'REQUEST STIKER';
 const NAMA_SHEET = 'ANTRIAN REQUEST STIKER';
 const BATAS_HARIAN = 2;           // request per perangkat per hari
 const BATAS_TOTAL = 60;           // request semua orang per hari (jaga Drive tidak penuh)
+const MAKS_DETIK = 30;
 const BATAS_TUNGGU = 30;          // request yang boleh menunggu bersamaan (semua orang)
 const MAKS_MB = 25;               // ukuran video upload
 const SITUS = /^https:\/\/([\w-]+\.)*(tiktok\.com|youtube\.com|youtu\.be|instagram\.com|facebook\.com|fb\.watch|x\.com|twitter\.com)\//i;
 const KOLOM = ['waktu', 'id', 'perangkat', 'nama', 'link', 'file_id', 'mulai', 'selesai',
-  'crop_x', 'crop_y', 'crop_s', 'lebar', 'tinggi', 'gaya', 'suara', 'status', 'catatan'];
+  'crop_x', 'crop_y', 'crop_s', 'lebar', 'tinggi', 'gaya', 'suara', 'status', 'catatan', 'crop_h'];
 
 function sheet_() {
   const p = PropertiesService.getScriptProperties();
@@ -89,11 +90,11 @@ function doPost(e) {
     const mulai = angka_(d.mulai, 0, 36000) || 0;
     let selesai = angka_(d.selesai, 0, 36000);
     if (selesai === '' || selesai <= mulai) selesai = mulai + 6;
-    if (selesai - mulai > 8) selesai = mulai + 8;
+    if (selesai - mulai > MAKS_DETIK) selesai = mulai + MAKS_DETIK;
     const gaya = ['kotak', 'crop', 'atas', 'bawah', 'fit'].indexOf(d.gaya) >= 0 ? d.gaya : 'crop';
     sh.appendRow([new Date(), id, perangkat, teks_(d.nama, 60), d.file ? '' : link, fileId, mulai, selesai,
       angka_(d.cropX, 0, 10000), angka_(d.cropY, 0, 10000), angka_(d.cropS, 0, 10000),
-      angka_(d.lebar, 0, 10000), angka_(d.tinggi, 0, 10000), gaya, d.suara ? 'ya' : 'tidak', 'baru', '']);
+      angka_(d.lebar, 0, 10000), angka_(d.tinggi, 0, 10000), gaya, d.suara ? 'ya' : 'tidak', 'baru', '', angka_(d.cropH, 0, 10000)]);
     return json_({ ok: true, id: id, antrian: tunggu.length + 1 });
   } catch (err) {
     return json_({ ok: false, pesan: 'Server error: ' + err.message });
