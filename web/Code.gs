@@ -9,6 +9,7 @@ const NAMA_FOLDER = 'REQUEST STIKER';
 const NAMA_SHEET = 'ANTRIAN REQUEST STIKER';
 const BATAS_HARIAN = 2;           // request per perangkat per hari
 const BATAS_TOTAL = 60;           // request semua orang per hari (jaga Drive tidak penuh)
+const BATAS_TUNGGU = 30;          // request yang boleh menunggu bersamaan (semua orang)
 const MAKS_MB = 25;               // ukuran video upload
 const SITUS = /^https:\/\/([\w-]+\.)*(tiktok\.com|youtube\.com|youtu\.be|instagram\.com|facebook\.com|fb\.watch|x\.com|twitter\.com)\//i;
 const KOLOM = ['waktu', 'id', 'perangkat', 'nama', 'link', 'file_id', 'mulai', 'selesai',
@@ -59,6 +60,11 @@ function doPost(e) {
 
     const hariIni = Utilities.formatDate(new Date(), 'Asia/Makassar', 'yyyy-MM-dd');
     const data = sh.getDataRange().getValues();
+    // antrian: satu perangkat hanya boleh punya 1 request yang menunggu
+    const tunggu = data.slice(1).filter((r) => r[15] === 'baru');
+    const punyaku = tunggu.findIndex((r) => r[2] === perangkat);
+    if (punyaku >= 0) return json_({ ok: false, pesan: `Request kamu yang tadi masih ngantri (nomor ${punyaku + 1}). Tunggu jadi dulu yaa 🙏`, id: tunggu[punyaku][1], antrian: punyaku + 1 });
+    if (tunggu.length >= BATAS_TUNGGU) return json_({ ok: false, pesan: 'Antrian lagi penuh, coba beberapa saat lagi yaa 🙏' });
     const barisHariIni = data.slice(1).filter((r) => Utilities.formatDate(new Date(r[0]), 'Asia/Makassar', 'yyyy-MM-dd') === hariIni);
     if (barisHariIni.length >= BATAS_TOTAL) return json_({ ok: false, pesan: 'Antrian hari ini penuh, coba lagi besok yaa 🙏' });
     const jumlah = barisHariIni.filter((r) => r[2] === perangkat).length;
@@ -77,6 +83,8 @@ function doPost(e) {
       return json_({ ok: false, pesan: 'Upload video atau tempel link TikTok/YouTube/IG/FB/X yaa.' });
     }
 
+    if (!d.file && tunggu.some((r) => r[4] === link)) return json_({ ok: false, pesan: 'Link ini udah ada di antrian 😊' });
+
     const id = 'R' + Utilities.formatDate(new Date(), 'Asia/Makassar', 'MMddHHmmss') + Math.floor(Math.random() * 90 + 10);
     const mulai = angka_(d.mulai, 0, 36000) || 0;
     let selesai = angka_(d.selesai, 0, 36000);
@@ -86,8 +94,7 @@ function doPost(e) {
     sh.appendRow([new Date(), id, perangkat, teks_(d.nama, 60), d.file ? '' : link, fileId, mulai, selesai,
       angka_(d.cropX, 0, 10000), angka_(d.cropY, 0, 10000), angka_(d.cropS, 0, 10000),
       angka_(d.lebar, 0, 10000), angka_(d.tinggi, 0, 10000), gaya, d.suara ? 'ya' : 'tidak', 'baru', '']);
-    const antre = data.slice(1).filter((r) => r[15] === 'baru').length + 1;
-    return json_({ ok: true, id: id, antrian: antre });
+    return json_({ ok: true, id: id, antrian: tunggu.length + 1 });
   } catch (err) {
     return json_({ ok: false, pesan: 'Server error: ' + err.message });
   } finally {
@@ -97,6 +104,12 @@ function doPost(e) {
 
 function doGet(e) {
   const p = e.parameter || {};
+  if (p.aksi === 'cek' && p.id && p.perangkat) { // pengunjung melihat status request-nya sendiri
+    const d = sheet_().getDataRange().getValues().slice(1);
+    const r = d.find((x) => x[1] === p.id && x[2] === p.perangkat);
+    if (!r) return json_({ ok: false });
+    return json_({ ok: true, status: r[15], antrian: d.filter((x) => x[15] === 'baru').findIndex((x) => x[1] === p.id) + 1 });
+  }
   if (p.aksi === 'status') {
     const n = sheet_().getDataRange().getValues().slice(1).filter((r) => r[15] === 'baru').length;
     return json_({ ok: true, antrian: n });

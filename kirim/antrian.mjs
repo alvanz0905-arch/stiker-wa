@@ -61,9 +61,18 @@ if (cmd === 'daftar') {
   const sal = process.env.STIKER_SALURAN;
   if (!sal) throw new Error('STIKER_SALURAN belum diisi');
   const a = m.suara ? ['suara.mjs', sal, m.webp, m.src, String(m.mulai), String(Math.min(30, m.d))] : ['stiker.mjs', 'kirim', sal, m.webp];
+  // posting urut + jeda supaya saluran tidak banjir
+  const JEDA = Number(process.env.STIKER_JEDA_MENIT || 5) * 60000;
+  const fj = path.join(ANTRI, 'terakhir.txt');
+  const lalu = fs.existsSync(fj) ? Date.now() - Number(fs.readFileSync(fj, 'utf8')) : Infinity;
+  if (lalu < JEDA) throw new Error(`jeda posting, tunggu ${Math.ceil((JEDA - lalu) / 1000)} detik`);
+  const { rows } = await panggil({ aksi: 'antrian' });
+  if (!rows.some((r) => r.id === id)) throw new Error('request ini sudah selesai/ditolak');
+  if (rows[0].id !== id) throw new Error(`bukan giliran, dahulukan ${rows[0].id} (posting atau tolak)`);
   const h = run('node', a, { cwd: KIRIM });
   console.log(h);
   if (!/TERKIRIM/.test(h)) throw new Error('tidak terkirim');
+  fs.writeFileSync(fj, String(Date.now()));
   await panggil({ aksi: 'tandai', id, status: 'selesai' });
 } else if (cmd === 'tolak') {
   await panggil({ aksi: 'tandai', id, status: 'ditolak', catatan: sisa.join(' ') });
