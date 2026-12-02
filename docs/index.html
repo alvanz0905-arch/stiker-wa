@@ -183,7 +183,7 @@
   @media (min-width: 900px) { .opsi:hover { transform: translateY(-1px); } }
   @media (prefers-reduced-motion: reduce) { .opsi:hover { transform: none; } }
   /* v3.2: langit anime halus + VIP berkilau */
-  body { background: linear-gradient(180deg, oklch(86% 0.07 235) 0, oklch(91% 0.05 230) 380px, oklch(95.5% 0.025 225) 900px, oklch(97% 0.012 225) 100%); background-attachment: fixed; min-height: 100vh; }
+  body { background: linear-gradient(180deg, oklch(86% 0.07 235) 0, oklch(91% 0.05 230) 380px, oklch(95.5% 0.025 225) 900px, oklch(97% 0.012 225) 100%); background-color: oklch(97% 0.012 225); min-height: 100vh; }
   body::before { content: ""; position: fixed; inset: 0 0 auto; height: 60px; pointer-events: none; z-index: -1;
     background:
       radial-gradient(38px 13px at 8% 16px, oklch(100% 0 0 / .8) 60%, transparent 62%),
@@ -212,6 +212,72 @@
   @keyframes goyang { 30% { transform: rotate(-10deg) scale(1.06); } 65% { transform: rotate(8deg); } }
   @media (min-width: 900px) { .opsi .harga.vip { position: relative; } }
   @media (prefers-reduced-motion: reduce) { body::before, .opsi .harga.vip::before, .opsi .harga.vip::after, #tCari:hover .ik, #tCepat:hover .ik { animation: none; } }
+  /* v3.3: tombol timbul ala tombol fisik — belum dipilih = timbul, dipilih = ketekan */
+  .opsi { --tepi: oklch(80% 0.04 240); box-shadow: 0 5px 0 var(--tepi), 0 10px 18px -6px oklch(25% 0.05 250 / 0.28); transform: translateY(0); }
+  #tLink { --tepi: oklch(80% 0.05 195); }
+  #tCari, #tCepat { --tepi: oklch(80% 0.09 80); }
+  .opsi:hover { transform: translateY(-2px); box-shadow: 0 7px 0 var(--tepi), 0 16px 24px -8px oklch(25% 0.05 250 / 0.32); }
+  .opsi:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--tepi), 0 3px 6px -2px oklch(25% 0.05 250 / 0.2); }
+  .opsi[aria-pressed="true"] { transform: translateY(4px); box-shadow: 0 0 0 2px var(--accent), 0 1px 0 var(--accent), 0 3px 8px -2px oklch(25% 0.05 250 / 0.2); }
+  .opsi[aria-pressed="true"]:hover { transform: translateY(4px); }
+  .pilihan { row-gap: 20px; }
+  .pilihan .opsi { animation: masuk 420ms cubic-bezier(.2,.9,.3,1.25) backwards; }
+  .pilihan .opsi:nth-child(2) { animation-delay: 70ms; }
+  .pilihan .opsi:nth-child(3) { animation-delay: 140ms; }
+  .pilihan .opsi:nth-child(4) { animation-delay: 210ms; }
+  @keyframes masuk { from { opacity: 0; transform: translateY(14px) scale(.96); } }
+  .opsi:not([aria-pressed="true"]):hover .ik { transform: translateY(-2px) rotate(-6deg); }
+  .opsi .ik { transition: transform 180ms var(--ease), background-color 150ms var(--ease), color 150ms var(--ease); }
+  @media (min-width: 900px) { .opsi { box-shadow: 0 4px 0 var(--tepi), 0 8px 16px -6px oklch(25% 0.05 250 / 0.26); } .opsi:hover { transform: translateY(-2px); } }
+  @media (prefers-reduced-motion: reduce) { .pilihan .opsi { animation: none; } .opsi, .opsi:hover, .opsi:active { transition: none; } .opsi:not([aria-pressed="true"]):hover .ik { transform: none; } }
+  /* papan traktir: hanya desktop */
+  .papan { display: none; }
+  @media (min-width: 900px) {
+    .papan { display: block; margin-top: var(--s6); background: var(--surface); border-radius: var(--r); box-shadow: var(--shadow); padding: var(--s5); }
+    .papanKepala h2 { font: 700 var(--t-l)/1.2 "Bricolage Grotesque", sans-serif; margin: 0; }
+    .papanKepala p { margin: var(--s1) 0 var(--s4); color: var(--muted); font-size: var(--t-s); }
+    .papan ol { list-style: none; margin: 0; padding: 0; columns: 2; column-gap: var(--s5); }
+    .papan li { break-inside: avoid; }
+    .papan li { display: grid; grid-template-columns: 32px 1fr auto; align-items: center; gap: var(--s3); min-height: 44px; border-bottom: 1px solid var(--border); font-size: var(--t-s); }
+    .papan li .no { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--sunken); color: var(--muted); font-weight: 700; font-size: var(--t-xs); font-variant-numeric: tabular-nums; }
+    .papan li:nth-child(1) .no { background: linear-gradient(135deg, oklch(86% 0.15 88), oklch(78% 0.15 70)); color: oklch(32% 0.07 70); }
+    .papan li:nth-child(2) .no { background: linear-gradient(135deg, oklch(92% 0.01 250), oklch(80% 0.015 250)); color: oklch(30% 0.02 250); }
+    .papan li:nth-child(3) .no { background: linear-gradient(135deg, oklch(80% 0.08 55), oklch(68% 0.1 50)); color: oklch(98% 0 0); }
+    .papan li:nth-child(-n+3) { font-weight: 700; }
+    .papan li .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .papan li .rp { font-weight: 700; font-variant-numeric: tabular-nums; text-align: right; }
+    .papan li .rp small { display: block; font-weight: 500; color: var(--muted); font-size: var(--t-xs); }
+    .papan li.papanKosong { grid-column: 1 / -1; display: block; border: 0; color: var(--muted); padding: var(--s2) 0; }
+    .papan li.papanKosong a { color: var(--fg); font-weight: 700; }
+  }
+  /* v4: NEO-BRUTAL (pilihan pemilik 3 Des 00.19) — garis hitam tebal + bayangan keras; menimpa gaya tombol v3.x */
+  :root { --ink: oklch(20% 0.02 255); --nb: 2.5px solid var(--ink); --keras: 5px 5px 0 var(--ink); --keras-s: 3px 3px 0 var(--ink); }
+  .opsi { border: var(--nb) !important; border-radius: 12px; box-shadow: var(--keras) !important; transform: none; }
+  .opsi .ik { background: #fff !important; border: 2px solid var(--ink) !important; border-radius: 10px; color: var(--ink) !important; box-shadow: none; }
+  .opsi .harga { border: 2px solid var(--ink) !important; border-radius: 8px; background: #fff !important; color: var(--ink) !important; }
+  .opsi .harga.vip { background: var(--ink) !important; color: oklch(91% 0.15 95) !important; }
+  .opsi .harga.vip::after { background: linear-gradient(105deg, transparent 35%, oklch(100% 0 0 / .35) 50%, transparent 65%); }
+  #tUp { background: oklch(88% 0.08 240); } #tLink { background: oklch(90% 0.09 175); } #tCari { background: oklch(91% 0.13 95); } #tCepat { background: oklch(86% 0.1 25); }
+  .opsi:hover { transform: translate(-2px, -2px); box-shadow: 7px 7px 0 var(--ink) !important; }
+  .opsi:active, .opsi[aria-pressed="true"], .opsi[aria-pressed="true"]:hover { transform: translate(4px, 4px); box-shadow: 1px 1px 0 var(--ink) !important; }
+  .opsi[aria-pressed="true"] .ik { background: var(--ink) !important; color: #fff !important; }
+  .opsi:not([aria-pressed="true"]):hover .ik { transform: rotate(-8deg); }
+  .kartu, .papan { border: var(--nb) !important; border-radius: 12px; box-shadow: var(--keras) !important; }
+  .langkah > h2 .no { background: oklch(91% 0.13 95); color: var(--ink); border: 2px solid var(--ink); }
+  .go { border: var(--nb); border-radius: 12px; box-shadow: var(--keras); transition: transform 120ms var(--ease), box-shadow 120ms var(--ease), background-color 150ms var(--ease); }
+  .go:hover { transform: translate(-2px, -2px); box-shadow: 7px 7px 0 var(--ink); background: var(--accent); }
+  .go:active { transform: translate(4px, 4px); box-shadow: 1px 1px 0 var(--ink); }
+  .go:disabled { border-color: var(--border-strong); box-shadow: none; transform: none; }
+  .pilihFile { border: 2px dashed var(--ink); background: #fff; }
+  input[type=text], input[type=url], select, textarea { border: 2px solid var(--ink); border-radius: 8px; }
+  .kecil, .modes button, .sub { border: 2px solid var(--ink); }
+  .sub button + button { border-left: 2px solid var(--ink); }
+  .catatanVip { border: 2px solid var(--ink); }
+  .bayar { border: var(--nb); box-shadow: var(--keras-s); }
+  .bayar a { border: 2px solid var(--ink); box-shadow: var(--keras-s); }
+  .tempel img { border: 3px solid var(--ink); box-shadow: var(--keras-s); }
+  .papan li .no { border: 2px solid var(--ink); }
+  @media (prefers-reduced-motion: reduce) { .opsi:hover, .go:hover { transform: none; } }
   :where(button, a, input, select, textarea, [tabindex]):focus-visible { outline: none; box-shadow: 0 0 0 3px var(--surface), 0 0 0 5px var(--accent); }
   @media (prefers-reduced-motion: reduce) { * { transition-duration: 1ms !important; } }
 </style>
@@ -356,6 +422,14 @@
       <li>Konten 18+, SARA, judi, atau yang menghina orang tidak akan diposting.</li>
       <li>Hasilnya muncul di <a id="aSaluran" href="#" target="_blank" rel="noopener">saluran STIKER alvan_zm</a>. Suka? Boleh <a id="aSaweria" href="#" target="_blank" rel="noopener">nyawer seikhlasnya</a>.</li>
     </ul>
+  </section>
+
+  <section class="papan" id="papan" aria-labelledby="h5x">
+    <div class="papanKepala">
+      <h2 id="h5x">Papan traktir</h2>
+      <p>50 orang yang paling banyak traktir Axel. Makasih, kalian yang bikin saluran ini tetap jalan.</p>
+    </div>
+    <ol id="papanList"><li class="papanKosong">Memuat…</li></ol>
   </section>
 </div>
 </main>
@@ -586,6 +660,29 @@
     } catch {}
   }
   cekAntrian(); setInterval(cekAntrian, 60000);
+
+  // papan traktir (desktop saja)
+  async function muatPapan() {
+    if (!C.api || !matchMedia('(min-width: 900px)').matches) return;
+    const ol = $('papanList');
+    try {
+      const j = await (await fetch(`${C.api}?aksi=papan`)).json();
+      ol.innerHTML = '';
+      if (!j.ok || !j.papan.length) {
+        const li = Object.assign(document.createElement('li'), { className: 'papanKosong' });
+        li.append('Belum ada yang traktir. Jadi yang pertama di ', Object.assign(document.createElement('a'), { href: C.saweria || '#', target: '_blank', rel: 'noopener', textContent: 'Saweria' }), '?');
+        ol.append(li); return;
+      }
+      j.papan.forEach((d, i) => {
+        const li = document.createElement('li');
+        const rp = Object.assign(document.createElement('span'), { className: 'rp', textContent: 'Rp' + Number(d.total).toLocaleString('id-ID') });
+        rp.append(Object.assign(document.createElement('small'), { textContent: d.kali + 'x traktir' }));
+        li.append(Object.assign(document.createElement('span'), { className: 'no', textContent: i + 1 }), Object.assign(document.createElement('span'), { className: 'nm', textContent: d.nama }), rp);
+        ol.append(li);
+      });
+    } catch { ol.innerHTML = '<li class="papanKosong">Papan belum bisa dimuat.</li>'; }
+  }
+  muatPapan();
 
   $('go').onclick = async () => {
     if (!C.api) { show('err', 'Server belum siap. Coba lagi nanti.'); return; }

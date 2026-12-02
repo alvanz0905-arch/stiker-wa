@@ -175,6 +175,19 @@ function doGet(e) {
     if (!r) return json_({ ok: false });
     return json_({ ok: true, status: r[15], vip: r[18] || '', antrian: urut_(all).findIndex((x) => x[1] === p.id) + 1 });
   }
+  if (p.aksi === 'papan') { // papan traktir publik: 50 penyawer terbanyak (nama + total), data uji dibuang
+    const rows = saweran_().getDataRange().getValues().slice(1);
+    const kumpul = {};
+    rows.forEach((r) => {
+      const id = String(r[1] || ''), nama = String(r[2] || '').replace(/^'/, '').trim(), n = Number(r[3]) || 0;
+      if (!id || /^TES-|^0{8}-/.test(id) || !nama || n <= 0) return;
+      const k = nama.toLowerCase();
+      if (!kumpul[k]) kumpul[k] = { nama: nama.slice(0, 30), total: 0, kali: 0 };
+      kumpul[k].total += n; kumpul[k].kali += 1;
+    });
+    const papan = Object.values(kumpul).sort((a, b) => b.total - a.total || b.kali - a.kali).slice(0, 50);
+    return json_({ ok: true, papan: papan });
+  }
   if (p.aksi === 'status') {
     const n = urut_(sheet_().getDataRange().getValues()).length;
     return json_({ ok: true, antrian: n });
