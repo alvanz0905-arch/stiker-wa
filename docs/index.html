@@ -32,9 +32,17 @@
   .lembar { background:var(--kertas); border-radius:14px; padding:22px 18px 24px; position:relative; box-shadow:0 4px 0 rgba(20,33,61,.18); }
   /* sudut terkupas */
   .lembar::after { content:""; position:absolute; right:0; top:0; width:46px; height:46px; background:linear-gradient(225deg, var(--alas) 49%, #e8eef3 50%, #fff 78%); border-radius:0 14px 0 10px; }
-  .sumber { display:flex; gap:22px; margin:0 46px 18px 0; }
-  .sumber button { font:inherit; font-weight:800; padding:6px 0; min-height:40px; border:0; border-bottom:4px solid transparent; background:none; color:var(--redup); cursor:pointer; }
-  .sumber button.on { color:var(--tinta); border-color:var(--merah); }
+  .pilihCara { margin:0 46px 8px 0; font-size:15px; font-weight:800; color:var(--merah); }
+  .sumber { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:0 0 18px; }
+  .sumber button { font:inherit; font-size:16px; font-weight:800; min-height:56px; padding:8px 10px; border:3px solid var(--tinta); border-radius:12px; background:#fff; color:var(--tinta); cursor:pointer; box-shadow:0 4px 0 var(--tinta); display:flex; align-items:center; justify-content:center; gap:8px; }
+  .sumber button .ik { font-size:22px; line-height:1; }
+  .sumber button.on { background:var(--merah); border-color:var(--merah); color:#fff; box-shadow:0 4px 0 #8f1622; }
+  .sumber button:active { transform:translateY(3px); box-shadow:0 1px 0 var(--tinta); }
+  @keyframes colek { 0%,100% { transform:translateY(0) scale(1); } 15% { transform:translateY(-4px) scale(1.04); } 30% { transform:translateY(0) scale(1); } }
+  @keyframes denyut { 0%,100% { box-shadow:0 0 0 0 rgba(221,36,52,.55); } 50% { box-shadow:0 0 0 10px rgba(221,36,52,0); } }
+  .belumSentuh .sumber button:not(.on) { animation:colek 1.6s ease-in-out infinite; }
+  .belumSentuh .drop { animation:denyut 1.6s ease-in-out infinite; }
+  @media (prefers-reduced-motion: reduce) { .belumSentuh .sumber button:not(.on), .belumSentuh .drop { animation:none; } }
   .hide { display:none !important; }
   .langkah { margin:22px 0 0; }
   .langkah:first-child { margin-top:0; }
@@ -114,10 +122,11 @@
   </div>
 
   <div class="dua">
-  <div class="lembar">
+  <div class="lembar belumSentuh" id="lembar">
+    <div class="pilihCara">👇 Pilih cara kirim videomu</div>
     <div class="sumber">
-      <button type="button" id="tUp" class="on">Upload video</button>
-      <button type="button" id="tLink">Tempel link</button>
+      <button type="button" id="tUp" class="on"><span class="ik">📁</span>Upload dari HP</button>
+      <button type="button" id="tLink"><span class="ik">🔗</span>Tempel link</button>
     </div>
 
     <div id="pUp">
@@ -231,6 +240,8 @@
   catch { dev = 'n' + Math.random().toString(36).slice(2); }
 
   let mode = 'up';
+  const sudahSentuh = () => $('lembar').classList.remove('belumSentuh');
+  ['tUp', 'tLink', 'file', 'link'].forEach((id) => { const e = $(id); if (e) { e.addEventListener('click', sudahSentuh); e.addEventListener('change', sudahSentuh); } });
   $('tUp').onclick = () => { mode = 'up'; $('tUp').classList.add('on'); $('tLink').classList.remove('on'); $('pUp').classList.remove('hide'); $('pLink').classList.add('hide'); };
   $('tLink').onclick = () => { mode = 'link'; $('tLink').classList.add('on'); $('tUp').classList.remove('on'); $('pLink').classList.remove('hide'); $('pUp').classList.add('hide'); };
 
