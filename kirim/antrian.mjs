@@ -26,6 +26,34 @@ const panggil = async (o) => {
 const run = (c, a, o = {}) => execFileSync(c, a, { encoding: 'utf8', ...o });
 const punyaSuara = (f) => run('ffprobe', ['-v', 'error', '-select_streams', 'a', '-show_entries', 'stream=index', '-of', 'csv=p=0', f]).trim() !== '';
 const meta = () => path.join(ANTRI, `${id}.json`);
+// Ucapan makasih VIP (diposting ke saluran SEBELUM stikernya). Kalimat dirotasi biar nggak monoton.
+export function ucapanVip(r) {
+  const [c0 = '', nm = '', ps = ''] = String(r.catatan || '').split('|').map((s) => s.trim().replace(/^'/, ''));
+  const siapa = nm || String(r.nama || '').replace(/^'/, '') || 'orang baik';
+  const rp = Number((c0.match(/Rp\s*(\d+)/) || [])[1] || 0);
+  const nominal = rp ? ' · Rp' + rp.toLocaleString('id-ID') : '';
+  const KALIMAT = [
+    (n) => `Makasih traktiran kopinya, kak *${n}* ☕
+Axel jadi tambah semangat bikinin stiker!`,
+    (n) => `Wah, ada yang traktir! Makasih banyak, kak *${n}* 🙏
+Semangat Axel full lagi 🔋`,
+    (n) => `Thanks for the coffee, kak *${n}* ☕
+Pesananmu langsung Axel kerjain duluan ✨`,
+    (n) => `Kak *${n}* baru aja traktir Axel 🥹
+Makasih yaa, saluran ini jadi tetap jalan!`,
+  ];
+  const k = KALIMAT[[...String(r.id)].reduce((s, ch) => s + ch.charCodeAt(0), 0) % KALIMAT.length](siapa);
+  const jenis = r.vip === 'cari' ? 'Cariin videonya' : 'Langsung dikerjain';
+  return `⭐ *STIKER VIP*${nominal}
+
+${k}` + (ps ? `
+
+💬 "${ps}"` : '') + `
+
+🎬 ${jenis} · stikernya di bawah 👇
+
+Mau request juga? https://alvanz0905-arch.github.io/stiker-wa/`;
+}
 
 if (cmd === 'daftar') {
   const { rows } = await panggil({ aksi: 'antrian' });
@@ -74,8 +102,12 @@ if (cmd === 'daftar') {
   const cek = path.join(ANTRI, `${id}-cek.jpg`); // 12 cuplikan untuk dicek isinya
   run('ffmpeg', ['-v', 'error', '-y', '-ss', String(mulai), '-t', String(d), '-i', src, '-vf', `fps=12/${d},scale=-2:260,tile=4x3`, '-frames:v', '1', cek]);
   const suara = r.suara === 'ya' && punyaSuara(src);
-  fs.writeFileSync(meta(), JSON.stringify({ id, src, mulai, d, suara, nama: String(r.nama).replace(/^'/, ''), webp: path.join(ROOT, 'out', `${id}.webp`) }));
+  // VIP: ucapan makasih di saluran (nama + pesan penyawer dari catatan "lunas Saweria Rp<n> | <nama> | <pesan>")
+  let ucapan = '';
+  if (r.vip) ucapan = ucapanVip(r);
+  fs.writeFileSync(meta(), JSON.stringify({ id, src, mulai, d, suara, nama: String(r.nama).replace(/^'/, ''), webp: path.join(ROOT, 'out', `${id}.webp`), ucapan }));
   console.log('CEK', cek, '| suara', suara, '| kredit', r.nama);
+  if (ucapan) console.log('UCAPAN VIP (cek isinya, 18+/SARA → edit/kosongkan "ucapan" di', meta(), '):\n' + ucapan);
 } else if (cmd === 'posting') {
   const m = JSON.parse(fs.readFileSync(meta(), 'utf8'));
   if (m.terkirim) { // sudah tampil di saluran, tinggal menandai (jangan kirim dobel)
@@ -94,11 +126,18 @@ if (cmd === 'daftar') {
   const { rows } = await panggil({ aksi: 'antrian' });
   if (!rows.some((r) => r.id === id)) throw new Error('request ini sudah selesai/ditolak');
   if (rows[0].id !== id) throw new Error(`bukan giliran, dahulukan ${rows[0].id} (posting atau tolak)`);
+  if (m.ucapan && !m.ucapanTerkirim) { // ucapan VIP dulu; tandai supaya kalau stiker gagal & diulang, ucapan tidak dobel
+    const ft = path.join(ANTRI, `${id}-ucapan.txt`); fs.writeFileSync(ft, m.ucapan);
+    try { console.log(run('node', ['stiker.mjs', 'teks', sal, ft], { cwd: KIRIM })); m.ucapanTerkirim = Date.now(); fs.writeFileSync(meta(), JSON.stringify(m)); }
+    catch (e) { console.log('UCAPAN GAGAL, lanjut stiker; kirim manual:', ft, e.message); }
+    await new Promise((ok) => setTimeout(ok, 4000)); // jeda Baileys antar sambungan
+  }
   const h = run('node', a, { cwd: KIRIM });
   console.log(h);
   if (!/TERKIRIM/.test(h)) throw new Error('tidak terkirim');
   fs.writeFileSync(meta(), JSON.stringify({ ...m, terkirim: Date.now() }));
   fs.writeFileSync(fj, String(Date.now()));
+
   await panggil({ aksi: 'tandai', id, status: 'selesai' });
 } else if (cmd === 'tolak') {
   await panggil({ aksi: 'tandai', id, status: 'ditolak', catatan: sisa.join(' ') });

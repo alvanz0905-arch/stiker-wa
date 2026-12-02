@@ -47,7 +47,9 @@ function webhookSaweria_(e) {
     else if (data[i][15] !== 'bayar') hasil = 'bukan menunggu bayar (' + data[i][15] + ')';
     else if (nominal < MIN_SAWER) hasil = 'kurang dari minimal';
     else {
-      sh.getRange(i + 1, 16, 1, 2).setValues([['baru', `lunas Saweria Rp${nominal} ${teks_(d.donator_name, 40)}`]]);
+      // format catatan dibaca antrian.mjs untuk ucapan VIP di saluran: lunas Saweria Rp<n> | <nama> | <pesan tanpa kode>
+      const bersih = pesan.replace(/r\s*\d[\d\s]{10,}\d/gi, '').replace(/https?:\/\/\S+/g, '').replace(/[|]/g, '/').replace(/\s+/g, ' ').trim();
+      sh.getRange(i + 1, 16, 1, 2).setValues([['baru', `lunas Saweria Rp${nominal} | ${teks_(String(d.donator_name || '').replace(/[|]/g, '/'), 40)} | ${teks_(bersih, 150)}`]]);
       hasil = 'lunas';
     }
   }
