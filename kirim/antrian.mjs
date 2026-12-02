@@ -44,13 +44,15 @@ Makasih yaa, saluran ini jadi tetap jalan!`,
   ];
   const k = KALIMAT[[...String(r.id)].reduce((s, ch) => s + ch.charCodeAt(0), 0) % KALIMAT.length](siapa);
   const jenis = r.vip === 'cari' ? 'Cariin videonya' : 'Langsung dikerjain';
+  const sumber = /^https?:\/\//i.test(r.link) ? `\n🔗 Request: ${r.link}` : r.vip === 'cari' ? '' : '\n📁 Request: video kiriman sendiri';
   return `⭐ *STIKER VIP*${nominal}
 
 ${k}` + (ps ? `
 
 💬 "${ps}"` : '') + `
 
-🎬 ${jenis} · stikernya di bawah 👇
+🎬 ${jenis}${sumber}
+Stikernya di bawah 👇
 
 Mau request juga? https://alvanz0905-arch.github.io/stiker-wa/`;
 }
