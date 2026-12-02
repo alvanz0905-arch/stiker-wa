@@ -26,6 +26,8 @@
   /* contoh stiker asli: potongan die-cut, sedikit miring */
   .contoh { grid-column:2; border:0; font:inherit; margin:0 6px 10px 0; padding:0; background:none; cursor:pointer; position:relative; width:clamp(116px, 31vw, 210px); transform:rotate(5deg); }
   .contoh video { display:block; width:100%; aspect-ratio:1; object-fit:cover; border:7px solid #fff; border-radius:34% 30% 36% 28%; background:#fff; box-shadow:0 3px 0 rgba(20,33,61,.22); }
+  .contoh.tutor video { aspect-ratio:9/16; border-radius:16px; }
+  .contoh.tutor.main video { border-color:var(--kuning); }
   .contoh span { position:absolute; left:50%; bottom:-12px; transform:translateX(-50%) rotate(-5deg); background:var(--tinta); color:#fff; font-weight:700; font-size:14px; line-height:1; padding:8px 11px; border-radius:6px; white-space:nowrap; }
   .lembar { background:var(--kertas); border-radius:14px; padding:22px 18px 24px; position:relative; box-shadow:0 4px 0 rgba(20,33,61,.18); }
   /* sudut terkupas */
@@ -101,9 +103,9 @@
   <div class="awal">
     <h1>Bikin stiker yang bisa ngomong</h1>
     <p class="ket">Potong bagian lucu dari videomu. Stikernya diposting di saluran WhatsApp STIKER alvan_zm, siap kamu ambil.</p>
-    <button type="button" class="contoh" id="contoh" aria-label="Putar contoh stiker dengan suara">
-      <video src="contoh.mp4" muted loop playsinline autoplay></video>
-      <span>Ketuk, bunyi</span>
+    <button type="button" class="contoh tutor" id="contoh" aria-label="Putar video tutorial dengan suara">
+      <video src="tutorial.mp4" poster="tutorial.jpg" muted loop playsinline autoplay preload="metadata"></video>
+      <span>Tonton tutorial</span>
     </button>
     <div class="tombol">
       <a class="wa" id="bSaluran" href="#" target="_blank" rel="noopener">Join saluran WhatsApp</a>
@@ -215,7 +217,12 @@
   // cetakan di kertas alas + contoh stiker (ketuk = bunyi)
   document.querySelector('.cetak').innerHTML = Array(44).fill('<p>' + 'STIKER alvan_zm &nbsp; '.repeat(16) + '</p>').join('');
   const cv = $('contoh').querySelector('video');
-  $('contoh').onclick = () => { cv.muted = !cv.muted; cv.currentTime = 0; cv.play().catch(() => {}); $('contoh').querySelector('span').textContent = cv.muted ? 'Ketuk, bunyi' : 'Ketuk, diam'; };
+  $('contoh').onclick = () => {
+    if (cv.muted) { cv.muted = false; cv.loop = false; cv.currentTime = 0; cv.play().catch(() => {}); $('contoh').classList.add('main'); $('contoh').querySelector('span').textContent = 'Ketuk, jeda'; }
+    else if (cv.paused) { cv.play().catch(() => {}); $('contoh').querySelector('span').textContent = 'Ketuk, jeda'; }
+    else { cv.pause(); $('contoh').querySelector('span').textContent = 'Ketuk, lanjut'; }
+  };
+  cv.onended = () => { cv.muted = true; cv.loop = true; cv.play().catch(() => {}); $('contoh').classList.remove('main'); $('contoh').querySelector('span').textContent = 'Tonton tutorial'; };
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) { cv.removeAttribute('autoplay'); cv.pause(); }
 
   // ID perangkat untuk kuota harian
