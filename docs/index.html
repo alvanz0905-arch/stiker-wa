@@ -119,6 +119,9 @@
   .bayar { margin-top: var(--s3); padding: var(--s4); border: 1px solid var(--vip-ink); border-radius: var(--r); background: oklch(97.5% 0.03 88); }
   .bayar p { margin: 0; }
   .bayar code { font: 700 var(--t-l)/1.2 "Plus Jakarta Sans", monospace; background: var(--vip); color: var(--vip-ink); padding: 1px 8px; border-radius: var(--r-s); }
+  .kodeBaris { display: flex; align-items: center; gap: var(--s3); margin: var(--s2) 0 var(--s3); flex-wrap: wrap; }
+  .bayar ol { margin: 0; padding-left: 1.2em; font-size: var(--t-s); }
+  .bayar li + li { margin-top: var(--s1); }
   .bayar a { display: inline-flex; align-items: center; min-height: 44px; margin-top: var(--s3); padding: 8px 16px; border-radius: var(--r-s); background: var(--fg); color: var(--surface); text-decoration: none; font-weight: 700; }
   .q { font-size: var(--t-s); color: var(--muted); margin: var(--s3) 0 0; font-variant-numeric: tabular-nums; }
 
@@ -151,8 +154,8 @@
     <div class="pilihan" role="group" aria-label="Pilih cara">
       <button type="button" class="opsi" id="tUp" aria-pressed="true"><b>Upload video</b><span>Ambil video dari galeri HP kamu</span><em class="harga">Gratis</em></button>
       <button type="button" class="opsi" id="tLink" aria-pressed="false"><b>Tempel link</b><span>Dari TikTok, YouTube, Instagram, Facebook, atau X</span><em class="harga">Gratis</em></button>
-      <button type="button" class="opsi" id="tCari" aria-pressed="false"><b>Cariin videonya</b><span>Lupa videonya di mana? Tulis kalimatnya, Axel yang cari</span><em class="harga vip">VIP</em></button>
-      <button type="button" class="opsi" id="tCepat" aria-pressed="false"><b>Langsung dikerjain</b><span>Nggak mau ngantri, stikermu dibuat paling dulu</span><em class="harga vip">VIP</em></button>
+      <button type="button" class="opsi" id="tCari" aria-pressed="false"><b>Cariin videonya</b><span>Lupa videonya di mana? Tulis kalimatnya, Axel yang cari. Jadi maks 3 jam</span><em class="harga vip">VIP</em></button>
+      <button type="button" class="opsi" id="tCepat" aria-pressed="false"><b>Langsung dikerjain</b><span>Nggak mau ngantri, stikermu dibuat paling dulu. Jadi ±30 menit</span><em class="harga vip">VIP</em></button>
     </div>
   </section>
 
@@ -321,10 +324,19 @@
     const b = $('bayar');
     if (!id) { b.classList.add('hide'); return; }
     b.innerHTML = '';
+    const salin = async () => { try { await navigator.clipboard.writeText(id); } catch { const t = Object.assign(document.createElement('textarea'), { value: id }); document.body.append(t); t.select(); document.execCommand('copy'); t.remove(); } };
     const p = document.createElement('p');
-    p.append('Tinggal satu langkah. Nyawer seikhlasnya mulai Rp1.000, lalu tulis kode ', Object.assign(document.createElement('code'), { textContent: id }), ' di kolom pesan Saweria. Setelah sawerannya dicek, stikermu langsung dikerjakan.');
-    const a = Object.assign(document.createElement('a'), { href: C.saweria || '#', target: '_blank', rel: 'noopener', textContent: 'Buka Saweria' });
-    b.append(p, a); b.classList.remove('hide');
+    p.append('Kode kamu:');
+    const baris = Object.assign(document.createElement('div'), { className: 'kodeBaris' });
+    const kode = Object.assign(document.createElement('code'), { textContent: id });
+    const tSalin = Object.assign(document.createElement('button'), { type: 'button', className: 'kecil', textContent: 'Salin kode' });
+    tSalin.onclick = async () => { await salin(); tSalin.textContent = 'Tersalin ✓'; setTimeout(() => { tSalin.textContent = 'Salin kode'; }, 2500); };
+    baris.append(kode, tSalin);
+    const ol = document.createElement('ol');
+    ['Pencet tombol di bawah, kodenya otomatis tersalin.', 'Di Saweria, tempel kodenya di kolom Pesan.', 'Nyawer seikhlasnya mulai Rp1.000. Stikermu langsung masuk antrian VIP.'].forEach((s) => ol.append(Object.assign(document.createElement('li'), { textContent: s })));
+    const a = Object.assign(document.createElement('a'), { href: C.saweria || '#', target: '_blank', rel: 'noopener', textContent: 'Salin kode & buka Saweria' });
+    a.onclick = () => { salin(); };
+    b.append(p, baris, ol, a); b.classList.remove('hide');
   }
 
   const vid = $('vid'), pic = $('pic'), stage = $('stage'), box = $('box');
@@ -474,7 +486,7 @@
         const j = await (await fetch(`${C.api}?aksi=cek&id=${encodeURIComponent(reqId)}&perangkat=${dev}`)).json();
         if (j.ok && j.status === 'bayar') { $('go').disabled = true; $('go').textContent = 'Menunggu saweran dicek'; $('q').textContent = ''; tampilBayar(reqId); return; }
         tampilBayar('');
-        if (j.ok && j.status === 'baru') { $('go').disabled = true; $('go').textContent = j.vip ? `VIP, urutan ke-${j.antrian}` : `Antrian ke-${j.antrian}`; $('q').textContent = j.vip === 'cari' ? 'Axel lagi nyariin videonya. Stikernya nanti muncul di saluran.' : 'Tunggu stikermu jadi dulu, setelah itu bisa kirim lagi.'; return; }
+        if (j.ok && j.status === 'baru') { $('go').disabled = true; $('go').textContent = j.vip ? `VIP, urutan ke-${j.antrian}` : `Antrian ke-${j.antrian}`; $('q').textContent = j.vip === 'cari' ? 'Axel lagi nyariin videonya, paling lama 3 jam. Stikernya nanti muncul di saluran.' : j.vip ? 'Saweran sudah masuk. Stikermu jadi sekitar 30 menit lagi.' : 'Biasanya jadi dalam 1–2 jam, tergantung antrian. Setelah jadi, kamu bisa kirim lagi.'; return; }
         if (j.ok && j.status === 'selesai') show('ok', 'Stikermu sudah jadi. Cek saluran ya.');
         else if (j.ok && j.status === 'ditolak') show('err', 'Kirimanmu tidak bisa diposting. Coba video lain.');
         reqId = ''; simpan('');
@@ -519,7 +531,7 @@
       const res = await fetch(C.api, { method: 'POST', body: JSON.stringify(body) });
       const j = await res.json();
       if (j.ok && j.vip) { show('ok', `Permintaan VIP masuk. Kode ${j.id}.`); tampilBayar(j.id); }
-      else if (j.ok) show('ok', `Masuk antrian ke-${j.antrian}. Kode ${j.id}. Stikermu nanti muncul di saluran.`);
+      else if (j.ok) show('ok', `Masuk antrian ke-${j.antrian}. Kode ${j.id}. Biasanya jadi dalam 1–2 jam, nanti muncul di saluran.`);
       else { show('err', j.pesan || 'Gagal, coba lagi.'); if (j.status === 'bayar' && j.id) tampilBayar(j.id); }
       if (j.id) { reqId = j.id; simpan(reqId); }
     } catch (e) { show('err', 'Koneksi putus, coba kirim lagi. (' + e.message + ')'); }
