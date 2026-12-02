@@ -124,7 +124,7 @@
       <div class="langkah">
         <span class="judul">Upload video atau gambar dari HP kamu</span>
         <input id="file" type="file" accept="video/*,image/*" style="position:absolute;opacity:0;width:1px;height:1px">
-        <label class="drop" for="file"><span id="namaFile">Ketuk di sini buat pilih file</span><small>maks 25 MB</small></label>
+        <label class="drop" for="file"><span id="namaFile">Ketuk di sini buat pilih file</span><small id="ukuran">video bebas ukuran</small></label>
         <div class="stage" id="stage">
           <video id="vid" playsinline muted loop></video>
           <img id="pic" alt="" class="hide">
@@ -277,9 +277,12 @@
 
   $('file').onchange = () => {
     const f = $('file').files[0]; if (!f) return;
-    if (f.size > 25 * 1024 * 1024) { show('err', 'Videonya lebih dari 25 MB. Potong dulu atau pakai link.'); return; }
-    $('namaFile').textContent = f.name.length > 26 ? f.name.slice(0, 22) + '…' : f.name;
-    file = f; isImg = f.type.startsWith('image/'); hideMsg();
+    const img = f.type.startsWith('image/');
+    if (img && f.size > BATAS) { show('err', 'Gambarnya lebih dari 20 MB. Pilih gambar lain ya.'); return; }
+    $('namaFile').textContent = '✅ ' + (f.name.length > 22 ? f.name.slice(0, 19) + '…' : f.name);
+    $('ukuran').textContent = (f.size / 1048576).toFixed(1).replace('.', ',') + ' MB · ganti';
+    file = f; isImg = img; hideMsg();
+    if (!img && f.size > BATAS) show('ok', 'Videonya besar. Pilih bagian yang mau diambil, nanti cuma potongan itu yang dikirim.');
     const url = URL.createObjectURL(f);
     stage.style.display = 'block'; $('cropHint').style.display = 'block'; $('modes').classList.remove('hide');
     if (isImg) {
@@ -299,7 +302,47 @@
     }
   };
 
-  const MAKS = 30;
+  const MAKS = 30, BATAS = 20 * 1024 * 1024;
+  let merekam = false;
+
+  // Video besar: rekam potongan (crop + durasi) langsung di HP, jadi yang diupload cuma beberapa MB.
+  let aCtx = null, aDest = null, aSpk = null;
+  async function rekamPotongan(pakaiSuara) {
+    const s = +$('rStart').value, e = +$('rEnd').value;
+    const r = vid.getBoundingClientRect(), kx = natW / r.width, ky = natH / r.height;
+    let sx = bx * kx, sy = by * ky, sw = bw * kx, sh = bh * ky;
+    if (ratio === -1) { sx = 0; sy = 0; sw = natW; sh = natH; }
+    const sk = Math.min(1, 720 / Math.max(sw, sh));
+    const cv = document.createElement('canvas'); cv.width = Math.round(sw * sk / 2) * 2; cv.height = Math.round(sh * sk / 2) * 2;
+    const g = cv.getContext('2d');
+    if (!cv.captureStream || !window.MediaRecorder) throw new Error('HP ini belum bisa motong video di web. Pakai "Tempel link" atau video di bawah 20 MB ya.');
+    const stream = cv.captureStream(30);
+    if (pakaiSuara) {
+      if (!aCtx) { aCtx = new (window.AudioContext || window.webkitAudioContext)(); const src = aCtx.createMediaElementSource(vid); aDest = aCtx.createMediaStreamDestination(); aSpk = aCtx.createGain(); src.connect(aDest); src.connect(aSpk); aSpk.connect(aCtx.destination); }
+      await aCtx.resume(); aSpk.gain.value = 0;
+      aDest.stream.getAudioTracks().forEach((t) => stream.addTrack(t));
+    }
+    const tipe = ['video/webm;codecs=vp8,opus', 'video/webm', 'video/mp4'].find((t) => MediaRecorder.isTypeSupported(t)) || '';
+    const rec = new MediaRecorder(stream, tipe ? { mimeType: tipe, videoBitsPerSecond: 2500000 } : {});
+    const potong = []; rec.ondataavailable = (ev) => { if (ev.data.size) potong.push(ev.data); };
+    merekam = true; vid.muted = false; vid.loop = false;
+    vid.currentTime = s; await new Promise((ok) => { vid.onseeked = () => { vid.onseeked = null; ok(); }; });
+    const selesai = new Promise((ok) => { rec.onstop = ok; });
+    rec.start(500); await vid.play();
+    await new Promise((ok) => {
+      const gambar = () => {
+        g.drawImage(vid, sx, sy, sw, sh, 0, 0, cv.width, cv.height);
+        show('ok', 'Lagi motong videonya… ' + Math.max(0, e - vid.currentTime).toFixed(0) + ' detik lagi, jangan ditutup.');
+        if (vid.currentTime >= e || vid.ended) return ok();
+        requestAnimationFrame(gambar);
+      };
+      gambar();
+    });
+    vid.pause(); rec.stop(); await selesai;
+    merekam = false; vid.loop = true; vid.muted = true; if (aSpk) aSpk.gain.value = 1;
+    const jenis = (tipe || 'video/webm').split(';')[0];
+    return { file: new File(potong, 'potongan.' + (jenis.includes('mp4') ? 'mp4' : 'webm'), { type: jenis }), w: cv.width, h: cv.height, lama: e - s };
+  }
   function syncTrim(changed) {
     let s = +$('rStart').value, e = +$('rEnd').value;
     if (changed === 'e') { if (e - s > MAKS) s = e - MAKS; if (e - s < 1) s = Math.max(0, e - 1); }
@@ -314,7 +357,7 @@
   $('setStart').onclick = () => { $('rStart').value = vid.currentTime.toFixed(1); syncTrim('s'); };
   $('setEnd').onclick = () => { $('rEnd').value = vid.currentTime.toFixed(1); syncTrim('e'); };
   $('play').onclick = () => { vid.muted = false; vid.currentTime = +$('rStart').value; vid.play().catch(() => {}); };
-  vid.ontimeupdate = () => { if (vid.currentTime > +$('rEnd').value || vid.currentTime < +$('rStart').value - 0.3) vid.currentTime = +$('rStart').value; };
+  vid.ontimeupdate = () => { if (merekam) return; if (vid.currentTime > +$('rEnd').value || vid.currentTime < +$('rStart').value - 0.3) vid.currentTime = +$('rStart').value; };
 
   const detik = (s) => { s = String(s || '').trim(); if (!s) return ''; return s.split(':').map(Number).reduce((a, b) => a * 60 + b, 0); };
   const toB64 = (f) => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1]); r.onerror = no; r.readAsDataURL(f); });
@@ -358,7 +401,13 @@
     }
     kirimLagi = true; $('go').disabled = true; show('ok', mode === 'up' ? 'Lagi upload, jangan ditutup dulu.' : 'Lagi kirim.');
     try {
-      if (mode === 'up') body.file = await toB64(file);
+      if (mode === 'up' && !isImg && file.size > BATAS) {
+        const p = await rekamPotongan(body.suara);
+        Object.assign(body, { gaya: 'kotak', cropX: 0, cropY: 0, cropS: p.w, cropH: p.h, lebar: p.w, tinggi: p.h, mulai: 0, selesai: +p.lama.toFixed(1), mime: p.file.type, namaFile: p.file.name });
+        if (p.file.size > 24 * 1024 * 1024) throw new Error('potongan masih terlalu besar, coba pendekin durasinya');
+        show('ok', 'Lagi upload, jangan ditutup dulu.');
+        body.file = await toB64(p.file);
+      } else if (mode === 'up') body.file = await toB64(file);
       const res = await fetch(C.api, { method: 'POST', body: JSON.stringify(body) });
       const j = await res.json();
       if (j.ok) show('ok', `Masuk antrian ke-${j.antrian}. Kode ${j.id}. Stikermu bakal muncul di saluran.`);
