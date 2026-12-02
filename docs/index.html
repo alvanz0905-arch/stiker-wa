@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bikin stiker suara</title>
 <meta name="description" content="Bikin stiker WhatsApp yang bisa bersuara dari video. Stikernya diposting di saluran WhatsApp STIKER alvan_zm.">
-<meta name="theme-color" content="#f3f5f8">
+<meta name="theme-color" content="#b9dcf5">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap">
@@ -133,12 +133,92 @@
   .aturan a { color: var(--fg); font-weight: 700; text-decoration-color: var(--border-strong); text-underline-offset: 3px; text-decoration-thickness: 2px; }
   .opsi .harga { font-style: normal; }
 
+  /* v3: lebih hidup — stiker contoh, kotak 2x2 di HP, 2 kolom di desktop */
+  .tempel { position: relative; display: flex; align-items: flex-end; gap: var(--s3); margin: var(--s5) 0 0; padding: 0; flex-wrap: wrap; }
+  .tempel img { width: 84px; height: 84px; border-radius: 12px; background: var(--surface); border: 4px solid var(--surface); box-shadow: 0 1px 0 var(--border-strong); transition: transform 200ms var(--ease); }
+  .tempel img:nth-child(1) { transform: rotate(-6deg); }
+  .tempel img:nth-child(2) { transform: rotate(4deg) translateY(-6px); }
+  .tempel img:nth-child(3) { transform: rotate(-2deg); }
+  .tempel img:hover { transform: rotate(0) translateY(-4px) scale(1.04); }
+  .tempel figcaption { flex-basis: 100%; font-size: var(--t-xs); color: var(--muted); font-weight: 600; }
+  .pilihan { grid-template-columns: 1fr 1fr; gap: var(--s3); }
+  .opsi { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: var(--s1); min-height: 152px; padding: var(--s4) var(--s3) var(--s3); transition: border-color 150ms var(--ease), background-color 150ms var(--ease), transform 120ms var(--ease); }
+  .opsi:active { transform: scale(0.97); }
+  .opsi .ik { display: grid; place-items: center; width: 40px; height: 40px; margin-bottom: var(--s2); border-radius: var(--r-s); background: var(--sunken); border: 1px solid var(--border); color: var(--fg); transition: background-color 150ms var(--ease), color 150ms var(--ease), border-color 150ms var(--ease); }
+  .opsi .ik svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .opsi .harga { position: absolute; top: var(--s3); right: var(--s3); }
+  .opsi b { line-height: 1.25; }
+  .opsi span { font-size: var(--t-xs); }
+  .opsi[aria-pressed="true"] .ik { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); }
+  .muncul { animation: muncul 200ms var(--ease); }
+  @keyframes muncul { from { opacity: 0; transform: translateY(6px); } }
+  @media (min-width: 900px) {
+    main { max-width: 1120px; display: grid; grid-template-columns: minmax(360px, 440px) 1fr; gap: 64px; padding-top: var(--s7); }
+    .kiri { position: sticky; top: var(--s6); align-self: start; }
+    .kanan > .langkah:first-child { margin-top: 0; }
+    .tempel img { width: 104px; height: 104px; }
+    .pilihan { grid-template-columns: 1fr; gap: var(--s2); }
+    .opsi { display: grid; grid-template-columns: auto 1fr auto; grid-template-rows: auto auto; column-gap: var(--s4); row-gap: 2px; align-items: center; min-height: 78px; padding: var(--s3) var(--s4); }
+    .opsi .ik { grid-row: 1 / 3; margin: 0; }
+    .opsi b, .opsi span { grid-column: 2; }
+    .opsi span { font-size: var(--t-s); }
+    .opsi .harga { position: static; grid-column: 3; grid-row: 1 / 3; }
+    .opsi:hover { transform: translateX(2px); }
+    .aturan { margin-top: var(--s6); }
+  }
+  @media (prefers-reduced-motion: reduce) { .muncul { animation: none; } .tempel img, .opsi { transition: none; } }
+  /* v3.1: warna per pilihan + bayangan (bayangan menggantikan garis tepi, tidak dobel) */
+  :root { --shadow: 0 1px 2px oklch(25% 0.03 255 / 0.08), 0 6px 16px -4px oklch(25% 0.03 255 / 0.12); --shadow-up: 0 2px 4px oklch(25% 0.03 255 / 0.1), 0 12px 24px -6px oklch(25% 0.03 255 / 0.18); }
+  .kartu { border-color: transparent; box-shadow: var(--shadow); }
+  .opsi { --t: oklch(97% 0.02 250); --ik: oklch(52% 0.13 255); border-color: transparent; background: var(--t); box-shadow: var(--shadow); transition: box-shadow 160ms var(--ease), transform 160ms var(--ease), background-color 160ms var(--ease); }
+  #tLink { --t: oklch(97% 0.025 195); --ik: oklch(50% 0.1 195); }
+  #tCari { --t: oklch(97.5% 0.035 88); --ik: oklch(50% 0.11 75); }
+  #tCepat { --t: oklch(97% 0.03 40); --ik: oklch(54% 0.16 38); }
+  .opsi .ik { background: var(--surface); border-color: transparent; color: var(--ik); box-shadow: 0 1px 2px oklch(25% 0.03 255 / 0.1); }
+  .opsi .harga { background: var(--surface); border-color: transparent; }
+  .opsi:hover { border-color: transparent; box-shadow: var(--shadow-up); transform: translateY(-2px); }
+  .opsi:active { background: var(--t); transform: translateY(0) scale(0.98); box-shadow: var(--shadow); }
+  .opsi[aria-pressed="true"] { background: var(--surface); box-shadow: 0 0 0 2px var(--accent), var(--shadow-up); }
+  .opsi[aria-pressed="true"] .ik { background: var(--accent); color: var(--accent-fg); }
+  @media (min-width: 900px) { .opsi:hover { transform: translateY(-1px); } }
+  @media (prefers-reduced-motion: reduce) { .opsi:hover { transform: none; } }
+  /* v3.2: langit anime halus + VIP berkilau */
+  body { background: linear-gradient(180deg, oklch(86% 0.07 235) 0, oklch(91% 0.05 230) 380px, oklch(95.5% 0.025 225) 900px, oklch(97% 0.012 225) 100%); background-attachment: fixed; min-height: 100vh; }
+  body::before { content: ""; position: fixed; inset: 0 0 auto; height: 60px; pointer-events: none; z-index: -1;
+    background:
+      radial-gradient(38px 13px at 8% 16px, oklch(100% 0 0 / .8) 60%, transparent 62%),
+      radial-gradient(26px 11px at 11% 9px, oklch(100% 0 0 / .8) 60%, transparent 62%),
+      radial-gradient(54px 15px at 90% 22px, oklch(100% 0 0 / .7) 60%, transparent 62%),
+      radial-gradient(32px 12px at 93% 13px, oklch(100% 0 0 / .7) 60%, transparent 62%),
+      radial-gradient(44px 13px at 55% 10px, oklch(100% 0 0 / .5) 60%, transparent 62%);
+    animation: awan 60s linear infinite alternate; }
+  @keyframes awan { to { transform: translateX(40px); } }
+  main { position: relative; z-index: 0; }
+  .kepala p, .tempel figcaption { color: oklch(38% 0.04 245); }
+  .opsi { --t: oklch(99% 0.008 240); }
+  #tLink { --t: oklch(99% 0.01 195); }
+  #tCari, #tCepat { --t: oklch(98.5% 0.025 88); }
+  .opsi .ik { background: oklch(94% 0.04 240); }
+  #tLink .ik { background: oklch(94% 0.04 195); }
+  #tCari .ik, #tCepat .ik { background: oklch(94% 0.06 88); }
+  .opsi .harga { background: oklch(95% 0.012 240); }
+  .opsi .harga.vip { position: absolute; overflow: hidden; background: linear-gradient(135deg, oklch(86% 0.15 88), oklch(80% 0.15 70)); color: oklch(32% 0.07 70); padding-left: 20px; }
+  .opsi .harga.vip::before { content: "✦"; position: absolute; left: 6px; top: 50%; translate: 0 -52%; font-size: 11px; animation: kelip 2.4s var(--ease) infinite; }
+  .opsi .harga.vip::after { content: ""; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 35%, oklch(100% 0 0 / .75) 50%, transparent 65%); transform: translateX(-120%); animation: kilau 3.2s ease-in-out infinite; }
+  #tCepat .harga.vip::before, #tCepat .harga.vip::after { animation-delay: 1.2s; }
+  @keyframes kelip { 0%, 70%, 100% { transform: scale(1) rotate(0); } 80% { transform: scale(1.5) rotate(25deg); } 90% { transform: scale(0.9) rotate(-10deg); } }
+  @keyframes kilau { 0%, 55% { transform: translateX(-120%); } 85%, 100% { transform: translateX(120%); } }
+  #tCari:hover .ik, #tCepat:hover .ik { animation: goyang 420ms var(--ease); }
+  @keyframes goyang { 30% { transform: rotate(-10deg) scale(1.06); } 65% { transform: rotate(8deg); } }
+  @media (min-width: 900px) { .opsi .harga.vip { position: relative; } }
+  @media (prefers-reduced-motion: reduce) { body::before, .opsi .harga.vip::before, .opsi .harga.vip::after, #tCari:hover .ik, #tCepat:hover .ik { animation: none; } }
   :where(button, a, input, select, textarea, [tabindex]):focus-visible { outline: none; box-shadow: 0 0 0 3px var(--surface), 0 0 0 5px var(--accent); }
   @media (prefers-reduced-motion: reduce) { * { transition-duration: 1ms !important; } }
 </style>
 </head>
 <body>
 <main>
+<div class="kiri">
   <header class="kepala">
     <h1>Bikin stiker WhatsApp yang bisa bersuara</h1>
     <p>Kirim videonya, pilih bagian yang lucu. Stikernya diposting di saluran WhatsApp STIKER alvan_zm, tinggal kamu simpan.</p>
@@ -147,18 +227,25 @@
       <a id="bSaweria" href="#" target="_blank" rel="noopener">Nyawer di Saweria</a>
       <a href="tutorial.mp4" target="_blank" rel="noopener">Tonton tutorial</a>
     </nav>
+    <figure class="tempel" aria-label="Contoh stiker dari saluran">
+      <img src="contoh/adios.webp" alt="Stiker Hansen bilang adios" width="220" height="220" loading="lazy">
+      <img src="contoh/respek.webp" alt="Stiker Hansen tolong respek" width="220" height="220" loading="lazy">
+      <img src="contoh/wowo.webp" alt="Stiker kiriman pengunjung" width="220" height="220" loading="lazy">
+      <figcaption>Contoh stiker yang udah jadi di saluran</figcaption>
+    </figure>
   </header>
 
   <section class="langkah" aria-labelledby="h1x">
     <h2 id="h1x"><span class="no">1</span>Mau bikin dari mana?</h2>
     <div class="pilihan" role="group" aria-label="Pilih cara">
-      <button type="button" class="opsi" id="tUp" aria-pressed="true"><b>Upload video</b><span>Ambil video dari galeri HP kamu</span><em class="harga">Gratis</em></button>
-      <button type="button" class="opsi" id="tLink" aria-pressed="false"><b>Tempel link</b><span>Dari TikTok, YouTube, Instagram, Facebook, atau X</span><em class="harga">Gratis</em></button>
-      <button type="button" class="opsi" id="tCari" aria-pressed="false"><b>Cariin videonya</b><span>Lupa videonya di mana? Tulis kalimatnya, Axel yang cari. Jadi maks 3 jam</span><em class="harga vip">VIP</em></button>
-      <button type="button" class="opsi" id="tCepat" aria-pressed="false"><b>Langsung dikerjain</b><span>Nggak mau ngantri, stikermu dibuat paling dulu. Jadi ±30 menit</span><em class="harga vip">VIP</em></button>
+      <button type="button" class="opsi" id="tUp" aria-pressed="true"><i class="ik"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4m0 0L7.5 8.5M12 4l4.5 4.5M4 14v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg></i><b>Upload video</b><span>Ambil dari galeri HP kamu</span><em class="harga">Gratis</em></button>
+      <button type="button" class="opsi" id="tLink" aria-pressed="false"><i class="ik"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1"/></svg></i><b>Tempel link</b><span>TikTok, YouTube, IG, FB, atau X</span><em class="harga">Gratis</em></button>
+      <button type="button" class="opsi" id="tCari" aria-pressed="false"><i class="ik"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5"/></svg></i><b>Cariin videonya</b><span>Lupa videonya? Tulis kalimatnya, Axel yang cari. Maks 3 jam</span><em class="harga vip">VIP</em></button>
+      <button type="button" class="opsi" id="tCepat" aria-pressed="false"><i class="ik"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3 5 13.5h6L10 21l8-10.5h-6z"/></svg></i><b>Langsung dikerjain</b><span>Tanpa antri, dibuat paling dulu. ±30 menit</span><em class="harga vip">VIP</em></button>
     </div>
   </section>
-
+</div>
+<div class="kanan">
   <section class="langkah" aria-labelledby="h2x">
     <h2 id="h2x"><span class="no">2</span><span id="judul2">Pilih videonya</span></h2>
     <div class="kartu">
@@ -270,6 +357,7 @@
       <li>Hasilnya muncul di <a id="aSaluran" href="#" target="_blank" rel="noopener">saluran STIKER alvan_zm</a>. Suka? Boleh <a id="aSaweria" href="#" target="_blank" rel="noopener">nyawer seikhlasnya</a>.</li>
     </ul>
   </section>
+</div>
 </main>
 
 <script src="config.js"></script>
@@ -295,6 +383,7 @@
     $('subCepat').classList.toggle('hide', mode !== 'cepat');
     $('sUp').setAttribute('aria-pressed', sub === 'up'); $('sLink').setAttribute('aria-pressed', sub === 'link');
     $('judul2').textContent = JUDUL[mode];
+    const pn = $({ up: 'pUp', link: 'pLink', cari: 'pCari' }[s]); pn.classList.remove('muncul'); void pn.offsetWidth; pn.classList.add('muncul');
     const vip = mode === 'cari' || mode === 'cepat';
     $('catatanVip').classList.toggle('hide', !vip);
     if (!$('go').disabled) $('go').textContent = mode === 'cari' ? 'Minta dicariin' : vip ? 'Kirim sebagai VIP' : 'Kirim ke antrian';

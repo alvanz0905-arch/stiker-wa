@@ -46,3 +46,4 @@
 
 ## Changelog
 - 2026-12-02: rombak dari konsep "kertas alas stiker" ke loket minimalis + VIP (cari video, tanpa antri). Cadangan lama: docs/index.bak-0212-vip1.html.
+- 2026-12-02 23.20: v3 (lokal, belum live) — permintaan pemilik "lebih hidup tetap minimalis": HP kotak 2×2 + ikon garis 1.8, desktop 2 kolom (kiri sticky), 3 contoh stiker gerak "ditempel" miring, warna lembut per pilihan (biru/toska/emas) + bayangan 2 lapis menggantikan garis tepi, latar gradasi langit (oklch 86%→97%, hue 225–235) + awan kecil di tepi atas, label VIP gradasi emas dengan bintang kedip + kilau 3,2 dtk. Semua gerak mati saat prefers-reduced-motion.
