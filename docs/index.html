@@ -315,8 +315,12 @@
     const sk = Math.min(1, 720 / Math.max(sw, sh));
     const cv = document.createElement('canvas'); cv.width = Math.round(sw * sk / 2) * 2; cv.height = Math.round(sh * sk / 2) * 2;
     const g = cv.getContext('2d');
-    if (!cv.captureStream || !window.MediaRecorder) throw new Error('HP ini belum bisa motong video di web. Pakai "Tempel link" atau video di bawah 20 MB ya.');
-    const stream = cv.captureStream(30);
+    if (!window.MediaRecorder) throw new Error('HP ini belum bisa motong video di web. Pakai "Tempel link" atau video di bawah 20 MB ya.');
+    // utamakan rekam langsung dari video (crop dikerjakan server); kanvas hanya cadangan
+    const cap = vid.captureStream || vid.mozCaptureStream;
+    const langsung = !!cap;
+    if (!langsung && !cv.captureStream) throw new Error('HP ini belum bisa motong video di web. Pakai "Tempel link" atau video di bawah 20 MB ya.');
+    const stream = new MediaStream(langsung ? cap.call(vid).getVideoTracks() : cv.captureStream(30).getVideoTracks());
     if (pakaiSuara) {
       if (!aCtx) { aCtx = new (window.AudioContext || window.webkitAudioContext)(); const src = aCtx.createMediaElementSource(vid); aDest = aCtx.createMediaStreamDestination(); aSpk = aCtx.createGain(); src.connect(aDest); src.connect(aSpk); aSpk.connect(aCtx.destination); }
       await aCtx.resume(); aSpk.gain.value = 0;
@@ -331,7 +335,7 @@
     rec.start(500); await vid.play();
     await new Promise((ok) => {
       const gambar = () => {
-        g.drawImage(vid, sx, sy, sw, sh, 0, 0, cv.width, cv.height);
+        if (!langsung) g.drawImage(vid, sx, sy, sw, sh, 0, 0, cv.width, cv.height);
         show('ok', 'Lagi motong videonya… ' + Math.max(0, e - vid.currentTime).toFixed(0) + ' detik lagi, jangan ditutup.');
         if (vid.currentTime >= e || vid.ended) return ok();
         requestAnimationFrame(gambar);
@@ -341,7 +345,9 @@
     vid.pause(); rec.stop(); await selesai;
     merekam = false; vid.loop = true; vid.muted = true; if (aSpk) aSpk.gain.value = 1;
     const jenis = (tipe || 'video/webm').split(';')[0];
-    return { file: new File(potong, 'potongan.' + (jenis.includes('mp4') ? 'mp4' : 'webm'), { type: jenis }), w: cv.width, h: cv.height, lama: e - s };
+    const crop = langsung ? { cropX: Math.round(sx), cropY: Math.round(sy), cropS: Math.round(sw), cropH: Math.round(sh), lebar: natW, tinggi: natH }
+                          : { cropX: 0, cropY: 0, cropS: cv.width, cropH: cv.height, lebar: cv.width, tinggi: cv.height };
+    return { file: new File(potong, 'potongan.' + (jenis.includes('mp4') ? 'mp4' : 'webm'), { type: jenis }), crop, lama: e - s };
   }
   function syncTrim(changed) {
     let s = +$('rStart').value, e = +$('rEnd').value;
@@ -403,7 +409,7 @@
     try {
       if (mode === 'up' && !isImg && file.size > BATAS) {
         const p = await rekamPotongan(body.suara);
-        Object.assign(body, { gaya: 'kotak', cropX: 0, cropY: 0, cropS: p.w, cropH: p.h, lebar: p.w, tinggi: p.h, mulai: 0, selesai: +p.lama.toFixed(1), mime: p.file.type, namaFile: p.file.name });
+        Object.assign(body, { gaya: 'kotak', ...p.crop, mulai: 0, selesai: +p.lama.toFixed(1), mime: p.file.type, namaFile: p.file.name });
         if (p.file.size > 24 * 1024 * 1024) throw new Error('potongan masih terlalu besar, coba pendekin durasinya');
         show('ok', 'Lagi upload, jangan ditutup dulu.');
         body.file = await toB64(p.file);
