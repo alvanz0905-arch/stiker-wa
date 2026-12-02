@@ -278,6 +278,83 @@
   .tempel img { border: 3px solid var(--ink); box-shadow: var(--keras-s); }
   .papan li .no { border: 2px solid var(--ink); }
   @media (prefers-reduced-motion: reduce) { .opsi:hover, .go:hover { transform: none; } }
+  /* v4.1: sketsa pemilik 3 Des 00.30 — panel kiri "traktir kopi", pesawat narik spanduk, garis angin */
+  .langit { position: fixed; inset: 0; pointer-events: none; z-index: -1; overflow: hidden; }
+  .angin { position: absolute; height: 4px; border-radius: 4px; background: linear-gradient(90deg, transparent, oklch(100% 0 0 / .9) 30%, oklch(100% 0 0 / .9) 70%, transparent); animation: tiup 7s linear infinite; opacity: 0; }
+  .a1 { top: 14%; width: 220px; animation-delay: 0s; } .a2 { top: 38%; width: 160px; animation-delay: 2.2s; } .a3 { top: 62%; width: 260px; animation-delay: 4.1s; } .a4 { top: 84%; width: 180px; animation-delay: 5.6s; }
+  @keyframes tiup { 0% { transform: translateX(110vw); opacity: 0; } 10% { opacity: .9; } 60% { opacity: .9; } 100% { transform: translateX(-30vw); opacity: 0; } }
+  body { padding-top: 48px; }
+  .pesawat { position: absolute; top: 4px; left: 0; display: flex; align-items: center; animation: terbang 38s linear infinite; }
+  .pesawat .badan { width: 100px; height: 50px; animation: ayun 2.4s ease-in-out infinite; }
+  .garis * { stroke: var(--ink); stroke-width: 2.6; stroke-linejoin: round; stroke-linecap: round; }
+  .pesawat .b { fill: #fff; } .pesawat .s { fill: oklch(64% 0.19 32); } .pesawat .j { fill: oklch(84% 0.07 235); stroke-width: 2; } .pesawat .strip { stroke: oklch(64% 0.19 32); stroke-width: 2.2; fill: none; }
+  .pesawat .tali { width: 46px; height: 16px; } .pesawat .tali path { fill: none; stroke: var(--ink); stroke-width: 2; }
+  .spanduk { font: 800 15px/1 "Bricolage Grotesque", sans-serif; padding: 6px 12px 6px 16px; background: oklch(91% 0.13 95); border: 2.5px solid var(--ink); box-shadow: 3px 3px 0 var(--ink); clip-path: polygon(8px 0, 100% 0, 100% 100%, 8px 100%, 0 50%); animation: kibar 1.6s ease-in-out infinite; transform-origin: right center; }
+  @keyframes terbang { from { transform: translateX(-340px); } to { transform: translateX(calc(100vw + 40px)); } }
+  @keyframes ayun { 50% { transform: translateY(-5px) rotate(-2deg); } }
+  @keyframes kibar { 50% { transform: skewY(-3deg) scaleY(.94); } }
+  @keyframes putar { 50% { transform: scaleY(.15); } }
+  body::before { height: 120px; background:
+      radial-gradient(70px 22px at 8% 30px, oklch(100% 0 0 / .95) 60%, transparent 62%), radial-gradient(46px 18px at 12% 18px, oklch(100% 0 0 / .95) 60%, transparent 62%),
+      radial-gradient(90px 24px at 88% 40px, oklch(100% 0 0 / .9) 60%, transparent 62%), radial-gradient(54px 20px at 92% 26px, oklch(100% 0 0 / .9) 60%, transparent 62%),
+      radial-gradient(64px 18px at 52% 22px, oklch(100% 0 0 / .7) 60%, transparent 62%); }
+  /* v4.2: pilihan aktif warnanya lebih pekat (pemilik 3 Des 00.40) */
+  #tUp { --pekat: oklch(72% 0.15 242); --hov: oklch(82% 0.11 240); } #tLink { --pekat: oklch(76% 0.15 172); --hov: oklch(85% 0.12 175); }
+  #tCari { --pekat: oklch(82% 0.17 88); --hov: oklch(87% 0.15 92); } #tCepat { --pekat: oklch(72% 0.16 25); --hov: oklch(80% 0.13 25); }
+  .opsi:hover { background: var(--hov) !important; }
+  .opsi[aria-pressed="true"], .opsi[aria-pressed="true"]:hover { background: var(--pekat) !important; }
+  .opsi[aria-pressed="true"] b, .opsi[aria-pressed="true"] span { color: var(--ink); }
+  .opsi[aria-pressed="true"]::after { content: "✓ dipilih"; position: absolute; left: 12px; bottom: -13px; font: 800 11px/1 "Plus Jakarta Sans", sans-serif; padding: 4px 8px; background: var(--ink); color: #fff; border-radius: 6px; }
+  .go:active { background: oklch(48% 0.19 33); }
+  .sub button[aria-pressed="true"], .modes button[aria-pressed="true"], .modes button.on, .sub button.on { background: var(--ink); color: #fff; }
+  /* heli 1-2-3: bawa nama penyawer teratas (permintaan pemilik 3 Des 00.32) */
+  .udara { position: fixed; inset: 0; pointer-events: none; z-index: 5; overflow: hidden; }
+  .heli { position: absolute; left: 0; display: flex; flex-direction: column; align-items: center; animation: melintas 34s linear infinite; }
+  .heli > * { animation: naikTurun 3.2s ease-in-out infinite; }
+  @keyframes melintas { from { transform: translateX(100vw); } to { transform: translateX(-220px); } }
+  .heli[hidden] { display: none; }
+  .h1 { top: 130px; animation-delay: -6s; } .h2 { top: 360px; animation-delay: -17s; } .h3 { top: 590px; animation-delay: -28s; }
+  .heli svg { width: 124px; height: 82px; overflow: visible; }
+    .heli .ekor { fill: var(--hc); } .heli .bd { fill: var(--hc); } .heli .kaca { fill: oklch(84% 0.07 235); stroke-width: 2.2; }
+  .h1 { --hc: oklch(84% 0.15 88); } .h2 { --hc: oklch(87% 0.02 250); } .h3 { --hc: oklch(74% 0.11 55); }
+  .heli .kaki, .heli .ekorr, .heli .tiang { fill: none; }
+  .heli .rotor { stroke-width: 3.4; stroke-linecap: round; transform-origin: 40px 6px; animation: putar 140ms linear infinite; }
+  .heli .ekorr { transform-origin: 86px 31px; animation: putar 100ms linear infinite; }
+  .heli .nomor { stroke: none; font: 800 13px "Bricolage Grotesque", sans-serif; text-anchor: middle; fill: var(--ink); }
+  .heli .tali2 { width: 2px; height: 16px; background: var(--ink); margin-top: -2px; }
+  .heli .hn { max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 800 13px/1 "Plus Jakarta Sans", sans-serif; padding: 6px 10px; background: #fff; border: 2.5px solid var(--ink); box-shadow: 3px 3px 0 var(--ink); border-radius: 6px; animation: kibar 1.8s ease-in-out infinite; }
+  .h1 .hn { background: oklch(91% 0.13 95); }
+  /* heli 3 oleng, muter, jatuh (permintaan pemilik 00.41) */
+  .udara .h3 { animation: jatuh3 34s linear infinite; animation-delay: -12s; transform-origin: 50% 30%; }
+  @keyframes jatuh3 {
+    0% { transform: translateX(100vw); opacity: 1; }
+    38% { transform: translateX(62vw) rotate(0); }
+    42% { transform: translateX(58vw) rotate(-14deg); }
+    46% { transform: translateX(55vw) rotate(16deg); }
+    50% { transform: translateX(52vw) rotate(-20deg); }
+    54% { transform: translateX(50vw) translateY(4vh) rotate(200deg); }
+    60% { transform: translateX(47vw) translateY(30vh) rotate(560deg); }
+    66% { transform: translateX(45vw) translateY(80vh) rotate(900deg); opacity: 1; }
+    67%, 100% { transform: translateX(45vw) translateY(80vh) rotate(900deg); opacity: 0; }
+  }
+  @keyframes naikTurun { 50% { transform: translateY(-26px); } }
+  @media (max-width: 1279px) { .heli { display: none !important; } }
+  @media (prefers-reduced-motion: reduce) { .heli, .heli * { animation: none !important; } }
+  /* panel kiri traktir kopi: hanya layar lebar */
+  .papan { display: none !important; }
+  @media (min-width: 1280px) {
+    main { max-width: 1000px; }
+    .papan { display: block !important; position: fixed; left: 20px; top: 110px; width: 210px; max-height: calc(100vh - 140px); overflow: auto; margin: 0; padding: var(--s4); background: var(--surface); }
+    .papan ol { columns: 1; }
+    .papan li { grid-template-columns: 28px 1fr; grid-template-rows: auto auto; row-gap: 0; padding: 6px 0; }
+    .papan li .no { grid-row: 1 / 3; width: 24px; height: 24px; }
+    .papan li .rp { grid-column: 2; text-align: left; font-size: var(--t-xs); }
+    .papan li .rp small { display: inline; margin-left: 4px; }
+    .papanKepala h2 { font-size: var(--t-l); }
+    main { max-width: 960px; }
+  }
+  @media (max-width: 899px) { body { padding-top: 30px; } .pesawat { top: 2px; } .pesawat .badan { width: 60px; height: 30px; } .spanduk { font-size: 13px; padding: 5px 10px 5px 14px; } .angin { height: 3px; } }
+  @media (prefers-reduced-motion: reduce) { .angin, .pesawat, .pesawat * { animation: none !important; } .pesawat { transform: translateX(60vw); } }
   :where(button, a, input, select, textarea, [tabindex]):focus-visible { outline: none; box-shadow: 0 0 0 3px var(--surface), 0 0 0 5px var(--accent); }
   @media (prefers-reduced-motion: reduce) { * { transition-duration: 1ms !important; } }
 </style>
@@ -424,15 +501,28 @@
     </ul>
   </section>
 
-  <section class="papan" id="papan" aria-labelledby="h5x">
+</div>
+</main>
+<section class="papan" id="papan" aria-labelledby="h5x">
     <div class="papanKepala">
-      <h2 id="h5x">Papan traktir</h2>
-      <p>50 orang yang paling banyak traktir Axel. Makasih, kalian yang bikin saluran ini tetap jalan.</p>
+      <h2 id="h5x">Traktir kopi ☕</h2>
+      <p>50 orang paling baik yang traktir Axel. Makasih yaa!</p>
     </div>
     <ol id="papanList"><li class="papanKosong">Memuat…</li></ol>
   </section>
+<div class="udara" aria-hidden="true">
+  <div class="heli h1" hidden><svg viewBox="0 0 96 64"><g class="garis"><path class="ekor" d="M54 30 L86 28 L86 33 L54 38 Z"/><path class="ekor" d="M81 19 L89 19 L88 31 L83 31 Z"/><path class="ekorr" d="M86 22 V40"/><path class="bd" d="M18 30 C18 20 28 15 40 15 C52 15 60 22 60 32 C60 40 52 44 40 44 L28 44 C22 44 18 38 18 30 Z"/><path class="kaca" d="M22 28 C22 22 28 18 36 18 L36 31 L22 31 Z"/><path class="kaki" d="M28 44 L26 52 M50 44 L52 52 M16 52 H62 C64 52 65 50 65 49"/><path class="tiang" d="M40 6 V15"/><path class="rotor" d="M8 6 H72"/><text class="nomor" x="46" y="35">1</text></g></svg><span class="tali2"></span><span class="hn"></span></div>
+  <div class="heli h2" hidden><svg viewBox="0 0 96 64"><g class="garis"><path class="ekor" d="M54 30 L86 28 L86 33 L54 38 Z"/><path class="ekor" d="M81 19 L89 19 L88 31 L83 31 Z"/><path class="ekorr" d="M86 22 V40"/><path class="bd" d="M18 30 C18 20 28 15 40 15 C52 15 60 22 60 32 C60 40 52 44 40 44 L28 44 C22 44 18 38 18 30 Z"/><path class="kaca" d="M22 28 C22 22 28 18 36 18 L36 31 L22 31 Z"/><path class="kaki" d="M28 44 L26 52 M50 44 L52 52 M16 52 H62 C64 52 65 50 65 49"/><path class="tiang" d="M40 6 V15"/><path class="rotor" d="M8 6 H72"/><text class="nomor" x="46" y="35">2</text></g></svg><span class="tali2"></span><span class="hn"></span></div>
+  <div class="heli h3" hidden><svg viewBox="0 0 96 64"><g class="garis"><path class="ekor" d="M54 30 L86 28 L86 33 L54 38 Z"/><path class="ekor" d="M81 19 L89 19 L88 31 L83 31 Z"/><path class="ekorr" d="M86 22 V40"/><path class="bd" d="M18 30 C18 20 28 15 40 15 C52 15 60 22 60 32 C60 40 52 44 40 44 L28 44 C22 44 18 38 18 30 Z"/><path class="kaca" d="M22 28 C22 22 28 18 36 18 L36 31 L22 31 Z"/><path class="kaki" d="M28 44 L26 52 M50 44 L52 52 M16 52 H62 C64 52 65 50 65 49"/><path class="tiang" d="M40 6 V15"/><path class="rotor" d="M8 6 H72"/><text class="nomor" x="46" y="35">3</text></g></svg><span class="tali2"></span><span class="hn"></span></div>
 </div>
-</main>
+<div class="langit" aria-hidden="true">
+  <span class="angin a1"></span><span class="angin a2"></span><span class="angin a3"></span><span class="angin a4"></span>
+  <div class="pesawat">
+    <div class="spanduk">alvan_zm</div>
+    <svg class="tali" viewBox="0 0 60 20"><path d="M0 10 Q30 2 60 9"/></svg>
+    <svg class="badan" viewBox="0 0 120 60"><g class="garis"><path class="s" d="M22 14 L32 14 L42 30 L22 30 Z"/><path class="b" d="M14 30 C14 25 20 24 30 24 L86 24 C98 24 108 28 110 33 C108 38 98 42 86 42 L30 42 C20 42 14 36 14 30 Z"/><path class="j" d="M96 25.5 C103 26.5 108 29 110 33 L98 33 C96 30 96 27 96 25.5Z"/><path class="s" d="M18 33 L30 33 L26 37 L14 37 Z"/><circle class="j" cx="44" cy="31" r="2.6"/><circle class="j" cx="54" cy="31" r="2.6"/><circle class="j" cx="64" cy="31" r="2.6"/><circle class="j" cx="74" cy="31" r="2.6"/><circle class="j" cx="84" cy="31" r="2.6"/><path class="strip" d="M32 37 L92 37"/><path class="s" d="M50 34 L72 34 L60 54 L50 54 Z"/></g></svg>
+  </div>
+</div>
 
 <script src="config.js"></script>
 <script>
@@ -663,7 +753,7 @@
 
   // papan traktir (desktop saja)
   async function muatPapan() {
-    if (!C.api || !matchMedia('(min-width: 900px)').matches) return;
+    if (!C.api || !matchMedia('(min-width: 1280px)').matches) return;
     const ol = $('papanList');
     try {
       const j = await (await fetch(`${C.api}?aksi=papan`)).json();
@@ -673,6 +763,7 @@
         li.append('Belum ada yang traktir. Jadi yang pertama di ', Object.assign(document.createElement('a'), { href: C.saweria || '#', target: '_blank', rel: 'noopener', textContent: 'Saweria' }), '?');
         ol.append(li); return;
       }
+      j.papan.slice(0, 3).forEach((d, i) => { const he = document.querySelector('.h' + (i + 1)); if (he) { he.querySelector('.hn').textContent = d.nama; he.hidden = false; } });
       j.papan.forEach((d, i) => {
         const li = document.createElement('li');
         const rp = Object.assign(document.createElement('span'), { className: 'rp', textContent: 'Rp' + Number(d.total).toLocaleString('id-ID') });
