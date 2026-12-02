@@ -40,9 +40,20 @@ function webhookSaweria_(e) {
   const pesan = String(d.message || '');
   const kode = (pesan.toUpperCase().replace(/\s+/g, '').match(/R\d{12}/) || [''])[0];
   let hasil = 'tanpa kode';
-  if (kode) {
+  let kodeCocok = kode;
+  if (!kode && nominal >= MIN_SAWER) { // penyawer lupa tulis kode: cocokkan ke request VIP yang sedang nunggu bayar (3 Des 01.36)
+    const data0 = sheet_().getDataRange().getValues();
+    const batas = Date.now() - 3 * 3600 * 1000;
+    const nunggu = data0.slice(1).filter((r) => r[15] === 'bayar' && new Date(r[0]).getTime() > batas);
+    const nm = String(d.donator_name || '').replace(/^@/, '').trim().toLowerCase();
+    const samaNama = nunggu.filter((r) => nm && String(r[3] || '').replace(/^@/, '').trim().toLowerCase() === nm);
+    const pilih = samaNama.length === 1 ? samaNama[0] : (nunggu.length === 1 ? nunggu[0] : null);
+    if (pilih) kodeCocok = pilih[1];
+    else if (nunggu.length > 1) hasil = 'tanpa kode (' + nunggu.length + ' VIP nunggu, cek manual)';
+  }
+  if (kodeCocok) {
     const sh = sheet_(); const data = sh.getDataRange().getValues();
-    const i = data.findIndex((r) => r[1] === kode);
+    const i = data.findIndex((r) => r[1] === kodeCocok);
     if (i < 1) hasil = 'kode tidak ada';
     else if (data[i][15] !== 'bayar') hasil = 'bukan menunggu bayar (' + data[i][15] + ')';
     else if (nominal < MIN_SAWER) hasil = 'kurang dari minimal';
@@ -50,10 +61,10 @@ function webhookSaweria_(e) {
       // format catatan dibaca antrian.mjs untuk ucapan VIP di saluran: lunas Saweria Rp<n> | <nama> | <pesan tanpa kode>
       const bersih = pesan.replace(/r\s*\d[\d\s]{10,}\d/gi, '').replace(/https?:\/\/\S+/g, '').replace(/[|]/g, '/').replace(/\s+/g, ' ').trim();
       sh.getRange(i + 1, 16, 1, 2).setValues([['baru', `lunas Saweria Rp${nominal} | ${teks_(String(d.donator_name || '').replace(/[|]/g, '/'), 40)} | ${teks_(bersih, 150)}`]]);
-      hasil = 'lunas';
+      hasil = kode ? 'lunas' : 'lunas (tanpa kode, dicocokkan otomatis)';
     }
   }
-  log.appendRow([new Date(), idSaw, teks_(d.donator_name, 60), nominal, teks_(pesan, 200), kode, hasil]);
+  log.appendRow([new Date(), idSaw, teks_(d.donator_name, 60), nominal, teks_(pesan, 200), kodeCocok || '', hasil]);
   return json_({ ok: true, hasil: hasil });
 }
 
