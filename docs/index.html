@@ -4,213 +4,269 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bikin stiker suara</title>
-<meta name="description" content="Upload video, potong bagian yang lucu, stikernya diposting di saluran WhatsApp STIKER alvan_zm.">
-<meta name="theme-color" content="#bfe0d2">
+<meta name="description" content="Bikin stiker WhatsApp yang bisa bersuara dari video. Stikernya diposting di saluran WhatsApp STIKER alvan_zm.">
+<meta name="theme-color" content="#f3f5f8">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Plus+Jakarta+Sans:wght@500;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap">
 <style>
-  /* Konsep: kertas alas stiker. Halaman = lembar alas warna hijau silikon, editornya = stiker yang siap dikupas. */
-  :root { color-scheme: light; --alas:#bfe0d2; --alas2:#b2d8c8; --sobek:#94c4b1; --kertas:#ffffff; --tinta:#14213d; --redup:#4a5878; --garis:#c9d3e0; --merah:#d7263d; --kuning:#ffd400; --ok:#0b6b45; }
-  * { box-sizing:border-box; }
-  html { -webkit-text-size-adjust:100%; }
-  body { position:relative; margin:0; background:var(--alas); color:var(--tinta); font:500 16px/1.5 "Plus Jakarta Sans", "Trebuchet MS", sans-serif; overflow-x:hidden; }
-  /* cetakan berulang di kertas alas */
-  .cetak { position:absolute; inset:0; overflow:hidden; pointer-events:none; z-index:-1; }
-  .cetak p { margin:0; white-space:nowrap; font:400 19px/64px "Bowlby One", sans-serif; color:var(--alas2); transform:rotate(-14deg) translateX(-60px); }
-  main { position:relative; max-width:1040px; margin:0 auto; padding:28px 18px 64px; }
-  h1 { font:400 clamp(33px, 9.4vw, 68px)/1 "Bowlby One", sans-serif; letter-spacing:-.01em; margin:0; max-width:9.5em; }
-  .awal h1 { grid-column:1 / -1; }
-  .awal { display:grid; grid-template-columns:1fr auto; gap:12px 18px; align-items:end; margin-bottom:26px; }
-  .awal .ket { margin:0; max-width:34em; grid-column:1; }
-  /* contoh stiker asli: potongan die-cut, sedikit miring */
-  .contoh { grid-column:2; border:0; font:inherit; margin:0 6px 10px 0; padding:0; background:none; cursor:pointer; position:relative; width:clamp(116px, 31vw, 210px); transform:rotate(5deg); }
-  .contoh video { display:block; width:100%; aspect-ratio:1; object-fit:cover; border:7px solid #fff; border-radius:34% 30% 36% 28%; background:#fff; box-shadow:0 3px 0 rgba(20,33,61,.22); }
-  .contoh.tutor video { aspect-ratio:9/16; border-radius:16px; }
-  .contoh.tutor.main video { border-color:var(--kuning); }
-  .contoh span { position:absolute; left:50%; bottom:-12px; transform:translateX(-50%) rotate(-5deg); background:var(--tinta); color:#fff; font-weight:700; font-size:14px; line-height:1; padding:8px 11px; border-radius:6px; white-space:nowrap; }
-  .lembar { background:var(--kertas); border-radius:14px; padding:22px 18px 24px; position:relative; box-shadow:0 4px 0 rgba(20,33,61,.18); }
-  /* sudut terkupas */
-  .lembar::after { content:""; position:absolute; right:0; top:0; width:46px; height:46px; background:linear-gradient(225deg, var(--alas) 49%, #e8eef3 50%, #fff 78%); border-radius:0 14px 0 10px; }
-  .pilihCara { margin:0 46px 8px 0; font-size:15px; font-weight:800; color:var(--merah); }
-  .sumber { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:0 0 18px; }
-  .sumber button { font:inherit; font-size:16px; font-weight:800; min-height:56px; padding:8px 10px; border:3px solid var(--tinta); border-radius:12px; background:#fff; color:var(--tinta); cursor:pointer; box-shadow:0 4px 0 var(--tinta); display:flex; align-items:center; justify-content:center; gap:8px; }
-  .sumber button .ik { font-size:22px; line-height:1; }
-  .sumber button.on { background:var(--merah); border-color:var(--merah); color:#fff; box-shadow:0 4px 0 #8f1622; }
-  .sumber button:active { transform:translateY(3px); box-shadow:0 1px 0 var(--tinta); }
-  @keyframes colek { 0%,100% { transform:translateY(0) scale(1); } 15% { transform:translateY(-4px) scale(1.04); } 30% { transform:translateY(0) scale(1); } }
-  @keyframes denyut { 0%,100% { box-shadow:0 0 0 0 rgba(221,36,52,.55); } 50% { box-shadow:0 0 0 10px rgba(221,36,52,0); } }
-  .belumSentuh .sumber button:not(.on) { animation:colek 1.6s ease-in-out infinite; }
-  .belumSentuh .drop { animation:denyut 1.6s ease-in-out infinite; }
-  @media (prefers-reduced-motion: reduce) { .belumSentuh .sumber button:not(.on), .belumSentuh .drop { animation:none; } }
-  .hide { display:none !important; }
-  .langkah { margin:22px 0 0; }
-  .langkah:first-child { margin-top:0; }
-  .judul { display:block; font-weight:800; font-size:17px; margin:0 0 8px; }
-  .bantu, .hint { font-size:14px; color:var(--redup); margin:8px 0 0; }
-  input[type=text], input[type=url], select { width:100%; min-height:48px; padding:10px 12px; border:2px solid var(--tinta); border-radius:8px; background:#fff; color:var(--tinta); font:inherit; font-size:16px; }
-  input::placeholder { color:#6b7690; }
-  .drop { display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:58px; padding:12px 16px; background:var(--kuning); border-radius:8px; font-weight:800; cursor:pointer; }
-  .drop small { font-size:14px; font-weight:700; }
-  .drop:active { background:#f2c800; }
-  #file:focus-visible + .drop { outline:3px solid var(--merah); outline-offset:3px; }
-  .stage { position:relative; display:none; width:fit-content; max-width:100%; margin:14px 0 0; overflow:hidden; border-radius:8px; user-select:none; background:var(--tinta); }
-  .stage video, .stage img { display:block; max-width:100%; max-height:58vh; }
-  .box { position:absolute; border:3px dashed #fff; outline:2px solid var(--tinta); outline-offset:-1px; box-shadow:0 0 0 9999px rgba(20,33,61,.62); cursor:move; touch-action:none; }
-  .box:focus-visible { border-color:var(--kuning); }
-  .box .h { position:absolute; right:-3px; bottom:-3px; width:34px; height:34px; background:var(--kuning); border:3px solid var(--tinta); clip-path:polygon(100% 0, 100% 100%, 0 100%); cursor:nwse-resize; }
-  .modes { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
-  .modes button { display:flex; align-items:center; gap:8px; min-height:44px; padding:6px 12px; border:2px solid var(--garis); border-radius:8px; background:#fff; color:var(--tinta); font:inherit; font-size:15px; font-weight:700; cursor:pointer; }
-  .modes button.on { border-color:var(--tinta); background:var(--tinta); color:#fff; }
-  .modes i { display:block; border:2px solid currentColor; }
-  .waktu { display:flex; justify-content:space-between; font-weight:700; font-variant-numeric:tabular-nums; }
-  .jalur { position:relative; height:44px; margin:4px 0 0; }
-  .jalur::before { content:""; position:absolute; left:0; right:0; top:16px; height:12px; border-radius:3px; background:linear-gradient(90deg, var(--garis) 0 var(--a,0%), var(--merah) var(--a,0%) var(--b,50%), var(--garis) var(--b,50%)); }
-  .jalur input { position:absolute; left:0; top:0; width:100%; height:44px; margin:0; background:none; -webkit-appearance:none; appearance:none; pointer-events:none; }
-  .jalur input::-webkit-slider-runnable-track { background:none; height:44px; }
-  .jalur input::-moz-range-track { background:none; height:44px; }
-  .jalur input::-webkit-slider-thumb { -webkit-appearance:none; pointer-events:auto; width:26px; height:40px; margin-top:2px; border:3px solid var(--tinta); border-radius:6px; background:var(--kuning); cursor:ew-resize; }
-  .jalur input::-moz-range-thumb { pointer-events:auto; width:20px; height:34px; border:3px solid var(--tinta); border-radius:6px; background:var(--kuning); cursor:ew-resize; }
-  .baris { display:flex; gap:8px; margin-top:8px; }
-  .baris > * { flex:1; }
-  .small { min-height:46px; padding:6px 8px; border:2px solid var(--garis); border-radius:8px; background:#fff; color:var(--tinta); font:inherit; font-size:14px; line-height:1.2; font-weight:700; cursor:pointer; }
-  .toggle { display:flex; align-items:center; gap:12px; min-height:44px; margin-top:10px; font-weight:700; cursor:pointer; }
-  .toggle input { width:24px; height:24px; accent-color:var(--merah); flex:none; }
-  .go { width:100%; min-height:58px; margin-top:24px; border:0; border-radius:8px; background:var(--merah); color:#fff; font:400 20px/1.1 "Bowlby One", sans-serif; cursor:pointer; box-shadow:0 4px 0 #8f1526; }
-  .go:active { transform:translateY(3px); box-shadow:0 1px 0 #8f1526; }
-  .go:disabled { background:#69758f; box-shadow:0 4px 0 #475069; cursor:default; transform:none; }
-  .msg { display:none; margin-top:14px; padding:12px 14px; border-radius:8px; font-weight:700; }
-  .msg.ok { display:block; background:#dff3e8; color:var(--ok); }
-  .msg.err { display:block; background:#fde3e6; color:#96132a; }
-  .samping { padding:26px 2px 0; }
-  .samping h2 { font:400 24px/1.1 "Bowlby One", sans-serif; margin:0 0 10px; }
-  .samping ul { margin:0; padding:0; list-style:none; max-width:36em; }
-  .samping li { padding:9px 0; border-top:2px solid var(--sobek); }
-  .samping .ajak { margin:18px 0 0; }
-  .samping a { color:var(--tinta); font-weight:800; text-decoration-thickness:3px; text-underline-offset:4px; text-decoration-color:var(--merah); }
-  .tombol { grid-column:1 / -1; display:flex; flex-wrap:wrap; gap:10px; margin-top:4px; }
-  .tombol a { display:inline-flex; align-items:center; gap:8px; min-height:50px; padding:10px 18px; border-radius:10px; font-weight:800; font-size:16px; text-decoration:none; }
-  .tombol .wa { background:#128c4b; color:#fff; box-shadow:0 4px 0 #0a5a30; }
-  .tombol .sawer { background:#fff; color:var(--tinta); border:3px solid var(--tinta); }
-  .msg a { color:inherit; font-weight:800; }
-  :where(button, a, input, select):focus-visible { outline:3px solid var(--merah); outline-offset:3px; }
-  @media (min-width:860px) {
-    main { padding-top:48px; }
-    .awal { grid-template-columns:minmax(0, 600px) auto; column-gap:72px; }
-    .awal h1 { grid-column:1; }
-    .contoh { grid-row:1 / span 2; }
-    .dua { display:grid; grid-template-columns:minmax(0, 600px) 1fr; gap:48px; align-items:start; }
-    .lembar { padding:28px 30px 32px; }
-    .samping { padding-top:8px; position:sticky; top:24px; }
+  /* Lihat DESIGN.md. Loket stiker: satu kolom tenang, 4 pilihan berderet, langkah bernomor. */
+  :root {
+    color-scheme: light;
+    --bg: oklch(96.8% 0.006 250);
+    --surface: oklch(100% 0 0);
+    --sunken: oklch(97.6% 0.004 250);
+    --fg: oklch(23% 0.02 255);
+    --muted: oklch(47% 0.02 255);
+    --border: oklch(88.5% 0.01 255);
+    --border-strong: oklch(70% 0.015 255);
+    --accent: oklch(58% 0.19 33);
+    --accent-press: oklch(50% 0.17 33);
+    --accent-soft: oklch(95.5% 0.03 33);
+    --accent-fg: oklch(99% 0 0);
+    --vip: oklch(84% 0.14 86);
+    --vip-ink: oklch(36% 0.07 80);
+    --success: oklch(47% 0.11 155);
+    --success-soft: oklch(95.5% 0.035 155);
+    --error: oklch(50% 0.18 25);
+    --error-soft: oklch(95.5% 0.03 25);
+    --r: 10px; --r-s: 6px;
+    --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px;
+    --t-xs: 13px; --t-s: 14px; --t-m: 16px; --t-l: 20px; --t-xl: 25px; --t-2xl: clamp(31px, 8vw, 39px);
+    --ease: cubic-bezier(.2, .7, .2, 1);
   }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 500 var(--t-m)/1.55 "Plus Jakarta Sans", sans-serif; }
+  main { max-width: 560px; margin: 0 auto; padding: var(--s6) var(--s4) var(--s7); }
+  .hide { display: none !important; }
+
+  /* kepala */
+  .kepala h1 { font: 800 var(--t-2xl)/1.05 "Bricolage Grotesque", sans-serif; letter-spacing: -0.015em; margin: 0; }
+  .kepala p { margin: var(--s3) 0 0; color: var(--muted); max-width: 34em; }
+  .tautan { display: flex; flex-wrap: wrap; gap: var(--s2) var(--s4); margin-top: var(--s4); font-size: var(--t-s); font-weight: 700; }
+  .tautan a { color: var(--fg); text-decoration: underline; text-decoration-color: var(--border-strong); text-underline-offset: 4px; text-decoration-thickness: 2px; min-height: 32px; display: inline-flex; align-items: center; }
+  .tautan a:hover { text-decoration-color: var(--accent); }
+
+  /* langkah bernomor */
+  .langkah { margin-top: var(--s6); }
+  .langkah > h2 { display: flex; align-items: center; gap: var(--s3); font: 700 var(--t-l)/1.2 "Bricolage Grotesque", sans-serif; margin: 0 0 var(--s3); }
+  .langkah > h2 .no { flex: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--fg); color: var(--surface); font: 700 var(--t-s)/1 "Plus Jakarta Sans", sans-serif; }
+  .kartu { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r); padding: var(--s4); }
+
+  /* 4 pilihan berderet */
+  .pilihan { display: grid; gap: var(--s2); }
+  .opsi { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: var(--s1) var(--s3); width: 100%; min-height: 72px; padding: var(--s3) var(--s4); text-align: left; font: inherit; color: var(--fg); background: var(--surface); border: 1px solid var(--border); border-radius: var(--r); cursor: pointer; transition: border-color 150ms var(--ease), background-color 150ms var(--ease); }
+  .opsi b { font-size: var(--t-m); font-weight: 700; }
+  .opsi span { grid-column: 1; font-size: var(--t-s); color: var(--muted); line-height: 1.4; }
+  .opsi .harga { grid-column: 2; grid-row: 1 / span 2; font-size: var(--t-xs); font-weight: 700; padding: 3px 8px; border-radius: var(--r-s); background: var(--sunken); color: var(--muted); border: 1px solid var(--border); white-space: nowrap; }
+  .opsi .harga.vip { background: var(--vip); color: var(--vip-ink); border-color: transparent; }
+  .opsi:hover { border-color: var(--border-strong); }
+  .opsi:active { background: var(--sunken); }
+  .opsi[aria-pressed="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); background: var(--accent-soft); }
+
+  /* isian */
+  .isian + .isian { margin-top: var(--s5); }
+  label.judul, .judul { display: block; font-weight: 700; margin: 0 0 var(--s2); }
+  .bantu { font-size: var(--t-s); color: var(--muted); margin: var(--s2) 0 0; }
+  input[type=text], input[type=url], select, textarea { width: 100%; min-height: 48px; padding: 10px 12px; border: 1px solid var(--border-strong); border-radius: var(--r-s); background: var(--surface); color: var(--fg); font: inherit; transition: border-color 150ms var(--ease); }
+  textarea { min-height: 104px; resize: vertical; }
+  input::placeholder, textarea::placeholder { color: oklch(60% 0.015 255); }
+  input:hover, select:hover, textarea:hover { border-color: var(--muted); }
+  .pilihFile { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); min-height: 56px; padding: var(--s3) var(--s4); border: 1px dashed var(--border-strong); border-radius: var(--r-s); background: var(--sunken); font-weight: 700; cursor: pointer; }
+  .pilihFile small { font-size: var(--t-s); font-weight: 600; color: var(--muted); }
+  .pilihFile:hover { border-color: var(--muted); }
+  input[type=file]:focus-visible + .pilihFile { box-shadow: 0 0 0 3px var(--accent); }
+  .sub { display: grid; grid-template-columns: 1fr 1fr; gap: 0; margin-bottom: var(--s4); border: 1px solid var(--border-strong); border-radius: var(--r-s); overflow: hidden; }
+  .sub button { min-height: 44px; border: 0; background: var(--surface); color: var(--fg); font: inherit; font-weight: 700; cursor: pointer; }
+  .sub button + button { border-left: 1px solid var(--border-strong); }
+  .sub button[aria-pressed="true"] { background: var(--fg); color: var(--surface); }
+
+  /* editor potong */
+  .stage { position: relative; display: none; width: fit-content; max-width: 100%; margin: var(--s3) 0 0; overflow: hidden; border-radius: var(--r-s); user-select: none; background: var(--fg); }
+  .stage video, .stage img { display: block; max-width: 100%; max-height: 56vh; }
+  .box { position: absolute; border: 2px solid #fff; box-shadow: 0 0 0 9999px oklch(23% 0.02 255 / .6); cursor: move; touch-action: none; }
+  .box:focus-visible { border-color: var(--vip); }
+  .box .h { position: absolute; right: -2px; bottom: -2px; width: 30px; height: 30px; background: #fff; clip-path: polygon(100% 0, 100% 100%, 0 100%); cursor: nwse-resize; }
+  .modes { display: flex; flex-wrap: wrap; gap: var(--s2); margin-top: var(--s3); }
+  .modes button { min-height: 40px; padding: 6px 12px; border: 1px solid var(--border-strong); border-radius: var(--r-s); background: var(--surface); color: var(--fg); font: inherit; font-size: var(--t-s); font-weight: 600; cursor: pointer; }
+  .modes button.on { background: var(--fg); border-color: var(--fg); color: var(--surface); }
+  .waktu { display: flex; justify-content: space-between; font-size: var(--t-s); font-weight: 700; font-variant-numeric: tabular-nums; }
+  .jalur { position: relative; height: 44px; margin: var(--s1) 0 0; }
+  .jalur::before { content: ""; position: absolute; left: 0; right: 0; top: 18px; height: 8px; border-radius: 4px; background: linear-gradient(90deg, var(--border) 0 var(--a,0%), var(--accent) var(--a,0%) var(--b,50%), var(--border) var(--b,50%)); }
+  .jalur input { position: absolute; left: 0; top: 0; width: 100%; height: 44px; margin: 0; background: none; -webkit-appearance: none; appearance: none; pointer-events: none; }
+  .jalur input::-webkit-slider-runnable-track { background: none; height: 44px; }
+  .jalur input::-moz-range-track { background: none; height: 44px; }
+  .jalur input::-webkit-slider-thumb { -webkit-appearance: none; pointer-events: auto; width: 24px; height: 36px; margin-top: 4px; border: 2px solid var(--fg); border-radius: var(--r-s); background: var(--surface); cursor: ew-resize; }
+  .jalur input::-moz-range-thumb { pointer-events: auto; width: 20px; height: 32px; border: 2px solid var(--fg); border-radius: var(--r-s); background: var(--surface); cursor: ew-resize; }
+  .baris { display: flex; gap: var(--s2); margin-top: var(--s2); }
+  .baris > * { flex: 1; }
+  .kecil { min-height: 44px; padding: 6px 8px; border: 1px solid var(--border-strong); border-radius: var(--r-s); background: var(--surface); color: var(--fg); font: inherit; font-size: var(--t-s); line-height: 1.2; font-weight: 700; cursor: pointer; }
+  .kecil:hover { border-color: var(--muted); }
+  .toggle { display: flex; align-items: center; gap: var(--s3); min-height: 44px; margin-top: var(--s2); font-weight: 600; cursor: pointer; }
+  .toggle input { width: 22px; height: 22px; accent-color: var(--accent); flex: none; }
+
+  /* kirim */
+  .go { width: 100%; min-height: 56px; border: 0; border-radius: var(--r); background: var(--accent); color: var(--accent-fg); font: 700 var(--t-l)/1.1 "Bricolage Grotesque", sans-serif; cursor: pointer; transition: background-color 150ms var(--ease), transform 100ms var(--ease); }
+  .go:hover { background: var(--accent-press); }
+  .go:active { transform: translateY(1px); }
+  .go:disabled { background: var(--border); color: var(--muted); cursor: default; transform: none; }
+  .catatanVip { margin: 0 0 var(--s3); font-size: var(--t-s); color: var(--vip-ink); background: oklch(96% 0.05 88); border-radius: var(--r-s); padding: var(--s3); }
+  .msg { display: none; margin-top: var(--s3); padding: var(--s3) var(--s4); border-radius: var(--r-s); font-weight: 600; }
+  .msg.ok { display: block; background: var(--success-soft); color: var(--success); }
+  .msg.err { display: block; background: var(--error-soft); color: var(--error); }
+  .msg a { color: inherit; font-weight: 700; }
+  .bayar { margin-top: var(--s3); padding: var(--s4); border: 1px solid var(--vip-ink); border-radius: var(--r); background: oklch(97.5% 0.03 88); }
+  .bayar p { margin: 0; }
+  .bayar code { font: 700 var(--t-l)/1.2 "Plus Jakarta Sans", monospace; background: var(--vip); color: var(--vip-ink); padding: 1px 8px; border-radius: var(--r-s); }
+  .bayar a { display: inline-flex; align-items: center; min-height: 44px; margin-top: var(--s3); padding: 8px 16px; border-radius: var(--r-s); background: var(--fg); color: var(--surface); text-decoration: none; font-weight: 700; }
+  .q { font-size: var(--t-s); color: var(--muted); margin: var(--s3) 0 0; font-variant-numeric: tabular-nums; }
+
+  /* aturan */
+  .aturan { margin-top: var(--s7); padding-top: var(--s5); border-top: 1px solid var(--border); }
+  .aturan h2 { font: 700 var(--t-l)/1.2 "Bricolage Grotesque", sans-serif; margin: 0 0 var(--s3); }
+  .aturan ul { margin: 0; padding-left: 1.1em; color: var(--muted); font-size: var(--t-s); }
+  .aturan li + li { margin-top: var(--s2); }
+  .aturan a { color: var(--fg); font-weight: 700; text-decoration-color: var(--border-strong); text-underline-offset: 3px; text-decoration-thickness: 2px; }
+  .opsi .harga { font-style: normal; }
+
+  :where(button, a, input, select, textarea, [tabindex]):focus-visible { outline: none; box-shadow: 0 0 0 3px var(--surface), 0 0 0 5px var(--accent); }
+  @media (prefers-reduced-motion: reduce) { * { transition-duration: 1ms !important; } }
 </style>
 </head>
 <body>
-<div class="cetak" aria-hidden="true"></div>
 <main>
-  <div class="awal">
-    <h1>Bikin stiker yang bisa ngomong</h1>
-    <p class="ket">Potong bagian lucu dari videomu. Stikernya diposting di saluran WhatsApp STIKER alvan_zm, siap kamu ambil.</p>
-    <button type="button" class="contoh tutor" id="contoh" aria-label="Putar video tutorial dengan suara">
-      <video src="tutorial.mp4" poster="tutorial.jpg" muted loop playsinline autoplay preload="metadata"></video>
-      <span>Tonton tutorial</span>
-    </button>
-    <div class="tombol">
-      <a class="wa" id="bSaluran" href="#" target="_blank" rel="noopener">Join saluran WhatsApp</a>
-      <a class="sawer" id="bSaweria" href="#" target="_blank" rel="noopener">Nyawer di Saweria</a>
-    </div>
-  </div>
+  <header class="kepala">
+    <h1>Bikin stiker WhatsApp yang bisa bersuara</h1>
+    <p>Kirim videonya, pilih bagian yang lucu. Stikernya diposting di saluran WhatsApp STIKER alvan_zm, tinggal kamu simpan.</p>
+    <nav class="tautan" aria-label="Tautan">
+      <a id="bSaluran" href="#" target="_blank" rel="noopener">Join saluran WhatsApp</a>
+      <a id="bSaweria" href="#" target="_blank" rel="noopener">Nyawer di Saweria</a>
+      <a href="tutorial.mp4" target="_blank" rel="noopener">Tonton tutorial</a>
+    </nav>
+  </header>
 
-  <div class="dua">
-  <div class="lembar belumSentuh" id="lembar">
-    <div class="pilihCara">👇 Pilih cara kirim videomu</div>
-    <div class="sumber">
-      <button type="button" id="tUp" class="on"><span class="ik">📁</span>Upload dari HP</button>
-      <button type="button" id="tLink"><span class="ik">🔗</span>Tempel link</button>
+  <section class="langkah" aria-labelledby="h1x">
+    <h2 id="h1x"><span class="no">1</span>Mau bikin dari mana?</h2>
+    <div class="pilihan" role="group" aria-label="Pilih cara">
+      <button type="button" class="opsi" id="tUp" aria-pressed="true"><b>Upload video</b><span>Ambil video dari galeri HP kamu</span><em class="harga">Gratis</em></button>
+      <button type="button" class="opsi" id="tLink" aria-pressed="false"><b>Tempel link</b><span>Dari TikTok, YouTube, Instagram, Facebook, atau X</span><em class="harga">Gratis</em></button>
+      <button type="button" class="opsi" id="tCari" aria-pressed="false"><b>Cariin videonya</b><span>Lupa videonya di mana? Tulis kalimatnya, Axel yang cari</span><em class="harga vip">VIP</em></button>
+      <button type="button" class="opsi" id="tCepat" aria-pressed="false"><b>Langsung dikerjain</b><span>Nggak mau ngantri, stikermu dibuat paling dulu</span><em class="harga vip">VIP</em></button>
     </div>
+  </section>
 
-    <div id="pUp">
-      <div class="langkah">
-        <span class="judul">Upload video atau gambar dari HP kamu</span>
-        <input id="file" type="file" accept="video/*,image/*" style="position:absolute;opacity:0;width:1px;height:1px">
-        <label class="drop" for="file"><span id="namaFile">Ketuk di sini buat pilih file</span><small id="ukuran">video bebas ukuran</small></label>
-        <div class="stage" id="stage">
-          <video id="vid" playsinline muted loop></video>
-          <img id="pic" alt="" class="hide">
-          <div class="box" id="box" tabindex="0" aria-label="Kotak potong. Pakai tombol panah untuk menggeser."><div class="h" id="handle"></div></div>
-        </div>
-        <div id="modes" class="modes hide">
-          <button type="button" data-r="0" class="on"><i style="width:20px;height:15px;border-style:dashed"></i>Bebas</button>
-          <button type="button" data-r="1"><i style="width:16px;height:16px"></i>Persegi</button>
-          <button type="button" data-r="1.7778"><i style="width:23px;height:13px"></i>Landscape</button>
-          <button type="button" data-r="0.5625"><i style="width:12px;height:20px"></i>Portrait</button>
-          <button type="button" data-r="-1"><i style="width:20px;height:15px;background:currentColor"></i>Utuh</button>
-        </div>
-        <p class="hint" id="cropHint" style="display:none">Geser kotaknya ke bagian yang mau diambil. Tarik sudut kuning buat ubah ukuran.</p>
+  <section class="langkah" aria-labelledby="h2x">
+    <h2 id="h2x"><span class="no">2</span><span id="judul2">Pilih videonya</span></h2>
+    <div class="kartu">
+      <div class="sub hide" id="subCepat" role="group" aria-label="Sumber video">
+        <button type="button" id="sUp" aria-pressed="true">Upload video</button>
+        <button type="button" id="sLink" aria-pressed="false">Tempel link</button>
       </div>
 
-      <div id="trim" class="langkah hide">
-        <span class="judul">Ambil dari detik berapa?</span>
-        <div class="waktu"><span>Mulai <span id="lStart">0:00</span></span><span id="lLama"></span><span>Selesai <span id="lEnd">0:06</span></span></div>
-        <div class="jalur" id="jalur">
-          <input type="range" id="rStart" min="0" step="0.1" value="0" aria-label="Detik mulai">
-          <input type="range" id="rEnd" min="0" step="0.1" value="6" aria-label="Detik selesai">
+      <div id="pUp">
+        <div class="isian">
+          <input id="file" type="file" accept="video/*,image/*" style="position:absolute;opacity:0;width:1px;height:1px">
+          <label class="pilihFile" for="file"><span id="namaFile">Ketuk untuk pilih video</span><small id="ukuran">atau gambar</small></label>
+          <div class="stage" id="stage">
+            <video id="vid" playsinline muted loop></video>
+            <img id="pic" alt="" class="hide">
+            <div class="box" id="box" tabindex="0" aria-label="Kotak potong. Pakai tombol panah untuk menggeser."><div class="h" id="handle"></div></div>
+          </div>
+          <div id="modes" class="modes hide" role="group" aria-label="Bentuk potongan">
+            <button type="button" data-r="0" class="on">Bebas</button>
+            <button type="button" data-r="1">Persegi</button>
+            <button type="button" data-r="1.7778">Melebar</button>
+            <button type="button" data-r="0.5625">Memanjang</button>
+            <button type="button" data-r="-1">Utuh</button>
+          </div>
+          <p class="bantu" id="cropHint" style="display:none">Geser kotak ke bagian yang mau diambil. Tarik pojok kanan bawah untuk ubah ukuran.</p>
         </div>
-        <div class="baris">
-          <button type="button" class="small" id="setStart">Mulai dari sini</button>
-          <button type="button" class="small" id="play">Putar bagian ini</button>
-          <button type="button" class="small" id="setEnd">Selesai di sini</button>
+        <div id="trim" class="isian hide">
+          <span class="judul">Ambil dari detik ke berapa?</span>
+          <div class="waktu"><span>Mulai <span id="lStart">0:00</span></span><span id="lLama"></span><span>Selesai <span id="lEnd">0:06</span></span></div>
+          <div class="jalur" id="jalur">
+            <input type="range" id="rStart" min="0" step="0.1" value="0" aria-label="Detik mulai">
+            <input type="range" id="rEnd" min="0" step="0.1" value="6" aria-label="Detik selesai">
+          </div>
+          <div class="baris">
+            <button type="button" class="kecil" id="setStart">Mulai di sini</button>
+            <button type="button" class="kecil" id="play">Putar</button>
+            <button type="button" class="kecil" id="setEnd">Selesai di sini</button>
+          </div>
+          <label class="toggle"><input type="checkbox" id="sound" checked> Pakai suara dari videonya</label>
         </div>
-        <label class="toggle"><input type="checkbox" id="sound" checked> Pakai suara dari videonya</label>
+      </div>
+
+      <div id="pLink" class="hide">
+        <div class="isian">
+          <label class="judul" for="link">Link videonya</label>
+          <input type="url" id="link" placeholder="https://vt.tiktok.com/...">
+        </div>
+        <div class="isian">
+          <span class="judul">Ambil dari detik ke berapa?</span>
+          <div class="baris" style="margin-top:0">
+            <input type="text" id="lkStart" placeholder="Mulai, contoh 0:05" inputmode="numeric" aria-label="Detik mulai">
+            <input type="text" id="lkEnd" placeholder="Selesai, contoh 0:12" inputmode="numeric" aria-label="Detik selesai">
+          </div>
+          <p class="bantu">Paling lama 30 detik.</p>
+        </div>
+        <div class="isian">
+          <label class="judul" for="lkGaya">Bagian gambar yang diambil</label>
+          <select id="lkGaya">
+            <option value="crop">Tengah</option>
+            <option value="atas">Atas</option>
+            <option value="bawah">Bawah</option>
+            <option value="fit">Utuh, tidak dipotong</option>
+          </select>
+          <label class="toggle"><input type="checkbox" id="lkSound" checked> Pakai suara dari videonya</label>
+        </div>
+      </div>
+
+      <div id="pCari" class="hide">
+        <div class="isian">
+          <label class="judul" for="cari">Video apa yang kamu cari?</label>
+          <textarea id="cari" maxlength="400" placeholder="Contoh: Hansen jadi tukang AC, dibilang maling sama nenek, terus bilang &quot;tolong respect lah&quot;"></textarea>
+          <p class="bantu">Tulis nama artis atau kreatornya kalau tahu, dan kalimat yang diucapkan di video.</p>
+        </div>
+        <div class="isian">
+          <span class="judul">Foto atau screenshot (kalau ada)</span>
+          <input id="cFile" type="file" accept="image/*" style="position:absolute;opacity:0;width:1px;height:1px">
+          <label class="pilihFile" for="cFile"><span id="cNama">Ketuk untuk pilih gambar</span><small id="cUkuran">boleh dikosongkan</small></label>
+          <p class="bantu">Ada gambarnya, videonya jauh lebih cepat ketemu.</p>
+        </div>
       </div>
     </div>
+  </section>
 
-    <div id="pLink" class="hide">
-      <div class="langkah">
-        <label class="judul" for="link">Link TikTok, YouTube, Instagram, Facebook, atau X</label>
-        <input type="url" id="link" placeholder="https://vt.tiktok.com/...">
+  <section class="langkah" aria-labelledby="h3x">
+    <h2 id="h3x"><span class="no">3</span>Kirim</h2>
+    <div class="kartu">
+      <div class="isian">
+        <label class="judul" for="nama">Nama atau akun IG kamu</label>
+        <input type="text" id="nama" maxlength="60" placeholder="@namakamu">
+        <p class="bantu">Boleh dikosongkan. Kalau diisi, namamu ditulis di stikernya.</p>
       </div>
-      <div class="langkah">
-        <span class="judul">Ambil dari detik berapa?</span>
-        <div class="baris" style="margin-top:0">
-          <input type="text" id="lkStart" placeholder="mulai, 0:05" inputmode="numeric" aria-label="Detik mulai">
-          <input type="text" id="lkEnd" placeholder="selesai, 0:15" inputmode="numeric" aria-label="Detik selesai">
-        </div>
-        <p class="bantu">Paling lama 30 detik.</p>
-      </div>
-      <div class="langkah">
-        <label class="judul" for="lkGaya">Bagian gambar</label>
-        <select id="lkGaya">
-          <option value="crop">Tengah</option>
-          <option value="atas">Atas</option>
-          <option value="bawah">Bawah</option>
-          <option value="fit">Utuh, nggak dipotong</option>
-        </select>
-        <label class="toggle"><input type="checkbox" id="lkSound" checked> Pakai suara dari videonya</label>
+      <div class="isian">
+        <p class="catatanVip hide" id="catatanVip">VIP: nyawer seikhlasnya mulai Rp1.000 lewat Saweria. Kodenya muncul setelah kamu tekan kirim.</p>
+        <button class="go" id="go" type="button">Kirim ke antrian</button>
+        <div class="msg" id="msg" role="status"></div>
+        <div class="bayar hide" id="bayar"></div>
+        <p class="q" id="q"></p>
       </div>
     </div>
+  </section>
 
-    <div class="langkah">
-      <label class="judul" for="nama">Nama atau IG kamu (boleh kosong)</label>
-      <input type="text" id="nama" maxlength="60" placeholder="@namakamu">
-    </div>
-
-    <button class="go" id="go" type="button">Kirim ke antrian</button>
-    <div class="msg" id="msg" role="status"></div>
-    <p class="hint" id="q"></p>
-  </div>
-
-  <div class="samping">
-    <h2>Sebelum kirim</h2>
+  <section class="aturan" aria-labelledby="h4x">
+    <h2 id="h4x">Aturannya</h2>
     <ul>
-      <li>Gratis. Tiap HP dapat 2 kiriman sehari.</li>
-      <li>Satu-satu ya: kiriman berikutnya kebuka setelah stikermu jadi.</li>
-      <li>Durasi paling lama 30 detik.</li>
-      <li>Konten 18+, SARA, judi, atau yang menghina orang nggak diposting.</li>
+      <li>Gratis, tiap HP bisa kirim 2 kali sehari. Kiriman berikutnya bisa setelah stikermu jadi.</li>
+      <li>VIP bayar seikhlasnya mulai Rp1.000. Sawerannya dipakai untuk biaya server supaya layanan ini tetap jalan.</li>
+      <li>Durasi stiker paling lama 30 detik.</li>
+      <li>Konten 18+, SARA, judi, atau yang menghina orang tidak akan diposting.</li>
+      <li>Hasilnya muncul di <a id="aSaluran" href="#" target="_blank" rel="noopener">saluran STIKER alvan_zm</a>. Suka? Boleh <a id="aSaweria" href="#" target="_blank" rel="noopener">nyawer seikhlasnya</a>.</li>
     </ul>
-    <p class="ajak">Stikernya muncul di <a id="aSaluran" href="#" target="_blank" rel="noopener">saluran STIKER alvan_zm</a>. Kalau suka, boleh <a id="aSaweria" href="#" target="_blank" rel="noopener">nyawer seikhlasnya</a>.</p>
-  </div>
-  </div>
+  </section>
 </main>
 
 <script src="config.js"></script>
@@ -218,32 +274,58 @@
 (() => {
   const C = window.STIKER_CONFIG || {};
   const $ = (id) => document.getElementById(id);
-  $('aSaluran').href = C.saluran || '#';
-  $('aSaweria').href = C.saweria || '#';
-  $('bSaluran').href = C.saluran || '#';
-  $('bSaweria').href = C.saweria || '#';
-
-  // cetakan di kertas alas + contoh stiker (ketuk = bunyi)
-  document.querySelector('.cetak').innerHTML = Array(44).fill('<p>' + 'STIKER alvan_zm &nbsp; '.repeat(16) + '</p>').join('');
-  const cv = $('contoh').querySelector('video');
-  $('contoh').onclick = () => {
-    if (cv.muted) { cv.muted = false; cv.loop = false; cv.currentTime = 0; cv.play().catch(() => {}); $('contoh').classList.add('main'); $('contoh').querySelector('span').textContent = 'Ketuk, jeda'; }
-    else if (cv.paused) { cv.play().catch(() => {}); $('contoh').querySelector('span').textContent = 'Ketuk, jeda'; }
-    else { cv.pause(); $('contoh').querySelector('span').textContent = 'Ketuk, lanjut'; }
-  };
-  cv.onended = () => { cv.muted = true; cv.loop = true; cv.play().catch(() => {}); $('contoh').classList.remove('main'); $('contoh').querySelector('span').textContent = 'Tonton tutorial'; };
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { cv.removeAttribute('autoplay'); cv.pause(); }
+  ['aSaluran', 'bSaluran'].forEach((id) => { $(id).href = C.saluran || '#'; });
+  ['aSaweria', 'bSaweria'].forEach((id) => { $(id).href = C.saweria || '#'; });
 
   // ID perangkat untuk kuota harian
   let dev = '';
   try { dev = localStorage.getItem('stiker-dev') || ''; if (!dev) { dev = 'd' + Math.random().toString(36).slice(2) + Date.now().toString(36); localStorage.setItem('stiker-dev', dev); } }
   catch { dev = 'n' + Math.random().toString(36).slice(2); }
 
-  let mode = 'up';
-  const sudahSentuh = () => $('lembar').classList.remove('belumSentuh');
-  ['tUp', 'tLink', 'file', 'link'].forEach((id) => { const e = $(id); if (e) { e.addEventListener('click', sudahSentuh); e.addEventListener('change', sudahSentuh); } });
-  $('tUp').onclick = () => { mode = 'up'; $('tUp').classList.add('on'); $('tLink').classList.remove('on'); $('pUp').classList.remove('hide'); $('pLink').classList.add('hide'); };
-  $('tLink').onclick = () => { mode = 'link'; $('tLink').classList.add('on'); $('tUp').classList.remove('on'); $('pLink').classList.remove('hide'); $('pUp').classList.add('hide'); };
+  // pilihan: up | link | cari | cepat (VIP tanpa antri, sumber = sub)
+  let mode = 'up', sub = 'up';
+  const sumber = () => (mode === 'cepat' ? sub : mode);
+  const JUDUL = { up: 'Pilih videonya', link: 'Tempel link videonya', cari: 'Ceritain videonya', cepat: 'Pilih videonya' };
+  const tampil = () => {
+    const s = sumber();
+    $('pUp').classList.toggle('hide', s !== 'up'); $('pLink').classList.toggle('hide', s !== 'link'); $('pCari').classList.toggle('hide', s !== 'cari');
+    $('subCepat').classList.toggle('hide', mode !== 'cepat');
+    $('sUp').setAttribute('aria-pressed', sub === 'up'); $('sLink').setAttribute('aria-pressed', sub === 'link');
+    $('judul2').textContent = JUDUL[mode];
+    const vip = mode === 'cari' || mode === 'cepat';
+    $('catatanVip').classList.toggle('hide', !vip);
+    if (!$('go').disabled) $('go').textContent = mode === 'cari' ? 'Minta dicariin' : vip ? 'Kirim sebagai VIP' : 'Kirim ke antrian';
+  };
+  const pilih = (m) => {
+    mode = m;
+    ['up', 'link', 'cari', 'cepat'].forEach((k) => $('t' + k[0].toUpperCase() + k.slice(1)).setAttribute('aria-pressed', k === m));
+    tampil();
+  };
+  $('tUp').onclick = () => pilih('up');
+  $('tLink').onclick = () => pilih('link');
+  $('tCari').onclick = () => pilih('cari');
+  $('tCepat').onclick = () => pilih('cepat');
+  $('sUp').onclick = () => { sub = 'up'; tampil(); };
+  $('sLink').onclick = () => { sub = 'link'; tampil(); };
+
+  let cFile = null;
+  $('cFile').onchange = () => {
+    const f = $('cFile').files[0]; if (!f) return;
+    if (f.size > 10 * 1024 * 1024) { show('err', 'Gambarnya lebih dari 10 MB. Pilih gambar lain ya.'); return; }
+    cFile = f; hideMsg();
+    $('cNama').textContent = f.name.length > 24 ? f.name.slice(0, 21) + '…' : f.name;
+    $('cUkuran').textContent = (f.size / 1048576).toFixed(1).replace('.', ',') + ' MB, ganti';
+  };
+  // kotak petunjuk bayar VIP
+  function tampilBayar(id) {
+    const b = $('bayar');
+    if (!id) { b.classList.add('hide'); return; }
+    b.innerHTML = '';
+    const p = document.createElement('p');
+    p.append('Tinggal satu langkah. Nyawer seikhlasnya mulai Rp1.000, lalu tulis kode ', Object.assign(document.createElement('code'), { textContent: id }), ' di kolom pesan Saweria. Setelah sawerannya dicek, stikermu langsung dikerjakan.');
+    const a = Object.assign(document.createElement('a'), { href: C.saweria || '#', target: '_blank', rel: 'noopener', textContent: 'Buka Saweria' });
+    b.append(p, a); b.classList.remove('hide');
+  }
 
   const vid = $('vid'), pic = $('pic'), stage = $('stage'), box = $('box');
   let file = null, isImg = false, natW = 0, natH = 0;
@@ -286,12 +368,13 @@
   let lebarLama = innerWidth; // bilah alamat HP ikut memicu resize; kotak hanya diulang kalau lebar layar berubah
   window.addEventListener('resize', () => { if (innerWidth !== lebarLama) { lebarLama = innerWidth; if (stage.style.display === 'block') resetBox(); } });
 
+  const MAKS = 30, BATAS = 20 * 1024 * 1024;
   $('file').onchange = () => {
     const f = $('file').files[0]; if (!f) return;
     const img = f.type.startsWith('image/');
     if (img && f.size > BATAS) { show('err', 'Gambarnya lebih dari 20 MB. Pilih gambar lain ya.'); return; }
-    $('namaFile').textContent = '✅ ' + (f.name.length > 22 ? f.name.slice(0, 19) + '…' : f.name);
-    $('ukuran').textContent = (f.size / 1048576).toFixed(1).replace('.', ',') + ' MB · ganti';
+    $('namaFile').textContent = f.name.length > 24 ? f.name.slice(0, 21) + '…' : f.name;
+    $('ukuran').textContent = (f.size / 1048576).toFixed(1).replace('.', ',') + ' MB, ganti';
     file = f; isImg = img; hideMsg();
     if (!img && f.size > BATAS) show('ok', 'Videonya besar. Pilih bagian yang mau diambil, nanti cuma potongan itu yang dikirim.');
     const url = URL.createObjectURL(f);
@@ -313,9 +396,7 @@
     }
   };
 
-  const MAKS = 30, BATAS = 20 * 1024 * 1024;
   let merekam = false;
-
   // Video besar: rekam potongan (crop + durasi) langsung di HP, jadi yang diupload cuma beberapa MB.
   let aCtx = null, aDest = null, aSpk = null;
   async function rekamPotongan(pakaiSuara) {
@@ -347,7 +428,7 @@
     await new Promise((ok) => {
       const gambar = () => {
         if (!langsung) g.drawImage(vid, sx, sy, sw, sh, 0, 0, cv.width, cv.height);
-        show('ok', 'Lagi motong videonya… ' + Math.max(0, e - vid.currentTime).toFixed(0) + ' detik lagi, jangan ditutup.');
+        show('ok', 'Lagi motong videonya, ' + Math.max(0, e - vid.currentTime).toFixed(0) + ' detik lagi. Jangan ditutup dulu.');
         if (vid.currentTime >= e || vid.ended) return ok();
         requestAnimationFrame(gambar);
       };
@@ -379,7 +460,7 @@
   const detik = (s) => { s = String(s || '').trim(); if (!s) return ''; return s.split(':').map(Number).reduce((a, b) => a * 60 + b, 0); };
   const toB64 = (f) => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1]); r.onerror = no; r.readAsDataURL(f); });
 
-  function show(k, t) { const m = $('msg'); m.className = 'msg ' + k; m.textContent = t; if (k === 'ok' && /saluran/.test(t) && C.saluran) { const l = document.createElement('a'); l.href = C.saluran; l.target = '_blank'; l.rel = 'noopener'; l.textContent = ' Buka saluran'; m.append(' ', l); } }
+  function show(k, t) { const m = $('msg'); m.className = 'msg ' + k; m.textContent = t; if (k === 'ok' && /saluran/.test(t) && C.saluran) { const l = document.createElement('a'); l.href = C.saluran; l.target = '_blank'; l.rel = 'noopener'; l.textContent = 'Buka saluran'; m.append(' ', l); } }
   function hideMsg() { $('msg').className = 'msg'; }
 
   // antrian: tampilkan jumlah & status request sendiri
@@ -391,14 +472,16 @@
     try {
       if (reqId) {
         const j = await (await fetch(`${C.api}?aksi=cek&id=${encodeURIComponent(reqId)}&perangkat=${dev}`)).json();
-        if (j.ok && j.status === 'baru') { $('go').disabled = true; $('go').textContent = `Ngantri nomor ${j.antrian}`; $('q').textContent = 'Tunggu stikermu jadi dulu, habis itu bisa kirim lagi.'; return; }
-        if (j.ok && j.status === 'selesai') show('ok', 'Stikermu udah jadi. Cek saluran ya.');
-        else if (j.ok && j.status === 'ditolak') show('err', 'Kirimanmu nggak bisa diposting. Coba video lain.');
+        if (j.ok && j.status === 'bayar') { $('go').disabled = true; $('go').textContent = 'Menunggu saweran dicek'; $('q').textContent = ''; tampilBayar(reqId); return; }
+        tampilBayar('');
+        if (j.ok && j.status === 'baru') { $('go').disabled = true; $('go').textContent = j.vip ? `VIP, urutan ke-${j.antrian}` : `Antrian ke-${j.antrian}`; $('q').textContent = j.vip === 'cari' ? 'Axel lagi nyariin videonya. Stikernya nanti muncul di saluran.' : 'Tunggu stikermu jadi dulu, setelah itu bisa kirim lagi.'; return; }
+        if (j.ok && j.status === 'selesai') show('ok', 'Stikermu sudah jadi. Cek saluran ya.');
+        else if (j.ok && j.status === 'ditolak') show('err', 'Kirimanmu tidak bisa diposting. Coba video lain.');
         reqId = ''; simpan('');
       }
-      $('go').disabled = false; $('go').textContent = 'Kirim ke antrian';
+      $('go').disabled = false; tampil();
       const s = await (await fetch(`${C.api}?aksi=status`)).json();
-      if (s.ok) $('q').textContent = s.antrian ? `${s.antrian} kiriman lagi ngantri` : 'Antrian lagi kosong.';
+      if (s.ok) $('q').textContent = s.antrian ? `${s.antrian} kiriman sedang antri` : 'Antrian sedang kosong.';
     } catch {}
   }
   cekAntrian(); setInterval(cekAntrian, 60000);
@@ -406,8 +489,14 @@
   $('go').onclick = async () => {
     if (!C.api) { show('err', 'Server belum siap. Coba lagi nanti.'); return; }
     const body = { perangkat: dev, nama: $('nama').value.trim() };
-    if (mode === 'up') {
-      if (!file) { show('err', 'Pilih video atau gambar dulu.'); return; }
+    const s = sumber();
+    if (s === 'cari') {
+      const cari = $('cari').value.trim();
+      if (!cFile && cari.length < 4) { show('err', 'Tulis dulu video apa yang kamu cari, atau pilih gambarnya.'); return; }
+      Object.assign(body, { vip: 'cari', cari, suara: true, gaya: 'crop' });
+      if (cFile) Object.assign(body, { mime: cFile.type, namaFile: cFile.name });
+    } else if (s === 'up') {
+      if (!file) { show('err', 'Pilih video atau gambarnya dulu.'); return; }
       const r = media().getBoundingClientRect(); const k = natW / r.width;
       Object.assign(body, { gaya: 'kotak', cropX: Math.round(bx * k), cropY: Math.round(by * (natH / r.height)), cropS: Math.round(bw * k), cropH: Math.round(bh * (natH / r.height)), lebar: natW, tinggi: natH,
         mulai: isImg ? 0 : +$('rStart').value, selesai: isImg ? 2 : +$('rEnd').value, suara: !isImg && $('sound').checked, mime: file.type, namaFile: file.name });
@@ -416,23 +505,27 @@
       if (!/^https?:\/\//i.test(link)) { show('err', 'Tempel link videonya dulu.'); return; }
       Object.assign(body, { link, mulai: detik($('lkStart').value), selesai: detik($('lkEnd').value), gaya: $('lkGaya').value, suara: $('lkSound').checked });
     }
-    kirimLagi = true; $('go').disabled = true; show('ok', mode === 'up' ? 'Lagi upload, jangan ditutup dulu.' : 'Lagi kirim.');
+    if (mode === 'cepat') body.vip = 'antri';
+    kirimLagi = true; $('go').disabled = true; show('ok', s === 'link' ? 'Lagi mengirim.' : 'Lagi upload, jangan ditutup dulu.');
     try {
-      if (mode === 'up' && !isImg && file.size > BATAS) {
+      if (s === 'up' && !isImg && file.size > BATAS) {
         const p = await rekamPotongan(body.suara);
         Object.assign(body, { gaya: 'kotak', ...p.crop, mulai: 0, selesai: +p.lama.toFixed(1), mime: p.file.type, namaFile: p.file.name });
-        if (p.file.size > 24 * 1024 * 1024) throw new Error('potongan masih terlalu besar, coba pendekin durasinya');
+        if (p.file.size > 24 * 1024 * 1024) throw new Error('potongan masih terlalu besar, coba pendekkan durasinya');
         show('ok', 'Lagi upload, jangan ditutup dulu.');
         body.file = await toB64(p.file);
-      } else if (mode === 'up') body.file = await toB64(file);
+      } else if (s === 'up') body.file = await toB64(file);
+      else if (s === 'cari' && cFile) body.file = await toB64(cFile);
       const res = await fetch(C.api, { method: 'POST', body: JSON.stringify(body) });
       const j = await res.json();
-      if (j.ok) show('ok', `Masuk antrian ke-${j.antrian}. Kode ${j.id}. Stikermu bakal muncul di saluran.`);
-      else show('err', j.pesan || 'Gagal, coba lagi.');
+      if (j.ok && j.vip) { show('ok', `Permintaan VIP masuk. Kode ${j.id}.`); tampilBayar(j.id); }
+      else if (j.ok) show('ok', `Masuk antrian ke-${j.antrian}. Kode ${j.id}. Stikermu nanti muncul di saluran.`);
+      else { show('err', j.pesan || 'Gagal, coba lagi.'); if (j.status === 'bayar' && j.id) tampilBayar(j.id); }
       if (j.id) { reqId = j.id; simpan(reqId); }
     } catch (e) { show('err', 'Koneksi putus, coba kirim lagi. (' + e.message + ')'); }
-    kirimLagi = false; $('go').disabled = false; if (reqId) cekAntrian();
+    kirimLagi = false; $('go').disabled = false; tampil(); if (reqId) cekAntrian();
   };
+  tampil();
 })();
 </script>
 </body>

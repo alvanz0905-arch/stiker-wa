@@ -29,15 +29,29 @@ const meta = () => path.join(ANTRI, `${id}.json`);
 
 if (cmd === 'daftar') {
   const { rows } = await panggil({ aksi: 'antrian' });
-  for (const r of rows) console.log(r.id, '|', r.link || 'upload', '|', `${r.mulai}-${r.selesai}`, r.gaya, 'suara', r.suara, '|', r.nama);
+  for (const r of rows) console.log(r.id, r.vip ? `[VIP ${r.vip}]` : '', '|', r.link || (r.vip === 'cari' ? 'CARI: ' + r.cari : 'upload'), '|', `${r.mulai}-${r.selesai}`, r.gaya, 'suara', r.suara, '|', r.nama);
   console.log(`${rows.length} request`);
+  const bayar = (await panggil({ aksi: 'antrian', status: 'bayar' })).rows;
+  for (const r of bayar) console.log('NUNGGU SAWER', r.id, `[VIP ${r.vip}]`, '|', r.cari || r.link || 'upload', '|', r.nama);
+  if (bayar.length) console.log(`${bayar.length} VIP nunggu sawer dicek (Saweria: pesan berisi kode) → lunas <id>`);
+} else if (cmd === 'lunas') { // sawer sudah dicek di Saweria → masuk antrian, didahulukan
+  await panggil({ aksi: 'tandai', id, status: 'baru', catatan: ('lunas ' + sisa.join(' ')).trim() });
+  console.log('lunas', id);
 } else if (cmd === 'buat') {
   fs.mkdirSync(ANTRI, { recursive: true });
   const r = (await panggil({ aksi: 'antrian' })).rows.find((x) => x.id === id);
   if (!r) throw new Error('request tidak ada / sudah dikerjakan');
+  // VIP cari: Axel sudah menemukan videonya → buat <id> <link|file> <mulai> <selesai> [gaya]
+  const [oSrc, oMulai, oSelesai, oGaya] = sisa;
+  if (r.vip === 'cari') {
+    if (!oSrc) throw new Error(`VIP cari: "${r.cari}" ${r.file_id ? '+ gambar ' + r.file_id : ''} → cari videonya dulu, lalu buat ${id} <link|file> <mulai> <selesai> [gaya]`);
+    Object.assign(r, { link: oSrc, file_id: '', mulai: oMulai, selesai: oSelesai, gaya: oGaya || 'crop', suara: 'ya' });
+  }
   let mulai = Number(r.mulai), selesai = Number(r.selesai);
   let src;
-  if (r.file_id) {
+  if (r.vip === 'cari' && !/^https?:\/\//i.test(r.link)) { // file lokal hasil cari Axel
+    src = r.link;
+  } else if (r.file_id) {
     const f = await panggil({ aksi: 'file', id: r.file_id });
     src = path.join(ANTRI, `${id}.src`);
     fs.writeFileSync(src, Buffer.from(f.data, 'base64'));
@@ -89,4 +103,12 @@ if (cmd === 'daftar') {
 } else if (cmd === 'tolak') {
   await panggil({ aksi: 'tandai', id, status: 'ditolak', catatan: sisa.join(' ') });
   console.log('ditolak', id);
-} else console.log('daftar | buat <id> | posting <id> | tolak <id> <alasan>');
+} else if (cmd === 'gambar') { // VIP cari: unduh gambar petunjuk dari pengunjung
+  const r = (await panggil({ aksi: 'antrian', status: sisa[0] || 'baru' })).rows.find((x) => x.id === id);
+  if (!r || !r.file_id) throw new Error('tidak ada gambar');
+  const f = await panggil({ aksi: 'file', id: r.file_id });
+  fs.mkdirSync(ANTRI, { recursive: true });
+  const out = path.join(ANTRI, `${id}-petunjuk.${(f.mime.split('/')[1] || 'jpg').replace('jpeg', 'jpg')}`);
+  fs.writeFileSync(out, Buffer.from(f.data, 'base64'));
+  console.log('GAMBAR', out, '| petunjuk:', r.cari);
+} else console.log('daftar | lunas <id> | gambar <id> [status] | buat <id> [sumber mulai selesai gaya] | posting <id> | tolak <id> <alasan>');
