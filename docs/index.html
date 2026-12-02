@@ -78,6 +78,11 @@
   .samping li { padding:9px 0; border-top:2px solid var(--sobek); }
   .samping .ajak { margin:18px 0 0; }
   .samping a { color:var(--tinta); font-weight:800; text-decoration-thickness:3px; text-underline-offset:4px; text-decoration-color:var(--merah); }
+  .tombol { grid-column:1 / -1; display:flex; flex-wrap:wrap; gap:10px; margin-top:4px; }
+  .tombol a { display:inline-flex; align-items:center; gap:8px; min-height:50px; padding:10px 18px; border-radius:10px; font-weight:800; font-size:16px; text-decoration:none; }
+  .tombol .wa { background:#128c4b; color:#fff; box-shadow:0 4px 0 #0a5a30; }
+  .tombol .sawer { background:#fff; color:var(--tinta); border:3px solid var(--tinta); }
+  .msg a { color:inherit; font-weight:800; }
   :where(button, a, input, select):focus-visible { outline:3px solid var(--merah); outline-offset:3px; }
   @media (min-width:860px) {
     main { padding-top:48px; }
@@ -100,6 +105,10 @@
       <video src="contoh.mp4" muted loop playsinline autoplay></video>
       <span>Ketuk, bunyi</span>
     </button>
+    <div class="tombol">
+      <a class="wa" id="bSaluran" href="#" target="_blank" rel="noopener">Join saluran WhatsApp</a>
+      <a class="sawer" id="bSaweria" href="#" target="_blank" rel="noopener">Nyawer di Saweria</a>
+    </div>
   </div>
 
   <div class="dua">
@@ -111,8 +120,9 @@
 
     <div id="pUp">
       <div class="langkah">
+        <span class="judul">Upload video atau gambar dari HP kamu</span>
         <input id="file" type="file" accept="video/*,image/*" style="position:absolute;opacity:0;width:1px;height:1px">
-        <label class="drop" for="file"><span id="namaFile">Pilih video atau gambar</span><small>maks 25 MB</small></label>
+        <label class="drop" for="file"><span id="namaFile">Ketuk di sini buat pilih file</span><small>maks 25 MB</small></label>
         <div class="stage" id="stage">
           <video id="vid" playsinline muted loop></video>
           <img id="pic" alt="" class="hide">
@@ -199,6 +209,8 @@
   const $ = (id) => document.getElementById(id);
   $('aSaluran').href = C.saluran || '#';
   $('aSaweria').href = C.saweria || '#';
+  $('bSaluran').href = C.saluran || '#';
+  $('bSaweria').href = C.saweria || '#';
 
   // cetakan di kertas alas + contoh stiker (ketuk = bunyi)
   document.querySelector('.cetak').innerHTML = Array(44).fill('<p>' + 'STIKER alvan_zm &nbsp; '.repeat(16) + '</p>').join('');
@@ -300,7 +312,7 @@
   const detik = (s) => { s = String(s || '').trim(); if (!s) return ''; return s.split(':').map(Number).reduce((a, b) => a * 60 + b, 0); };
   const toB64 = (f) => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1]); r.onerror = no; r.readAsDataURL(f); });
 
-  function show(k, t) { const m = $('msg'); m.className = 'msg ' + k; m.textContent = t; }
+  function show(k, t) { const m = $('msg'); m.className = 'msg ' + k; m.textContent = t; if (k === 'ok' && /saluran/.test(t) && C.saluran) { const l = document.createElement('a'); l.href = C.saluran; l.target = '_blank'; l.rel = 'noopener'; l.textContent = ' Buka saluran'; m.append(' ', l); } }
   function hideMsg() { $('msg').className = 'msg'; }
 
   // antrian: tampilkan jumlah & status request sendiri
