@@ -307,39 +307,6 @@
   .opsi[aria-pressed="true"]::after { content: "✓ dipilih"; position: absolute; left: 12px; bottom: -13px; font: 800 11px/1 "Plus Jakarta Sans", sans-serif; padding: 4px 8px; background: var(--ink); color: #fff; border-radius: 6px; }
   .go:active { background: oklch(48% 0.19 33); }
   .sub button[aria-pressed="true"], .modes button[aria-pressed="true"], .modes button.on, .sub button.on { background: var(--ink); color: #fff; }
-  /* heli 1-2-3: bawa nama penyawer teratas (permintaan pemilik 3 Des 00.32) */
-  .udara { position: fixed; inset: 0; pointer-events: none; z-index: 5; overflow: hidden; }
-  .heli { position: absolute; left: 0; display: flex; flex-direction: column; align-items: center; animation: melintas 34s linear infinite; }
-  .heli > * { animation: naikTurun 3.2s ease-in-out infinite; }
-  @keyframes melintas { from { transform: translateX(100vw); } to { transform: translateX(-220px); } }
-  .heli[hidden] { display: none; }
-  .h1 { top: 130px; animation-delay: -6s; } .h2 { top: 360px; animation-delay: -17s; } .h3 { top: 590px; animation-delay: -28s; }
-  .heli svg { width: 124px; height: 82px; overflow: visible; }
-    .heli .ekor { fill: var(--hc); } .heli .bd { fill: var(--hc); } .heli .kaca { fill: oklch(84% 0.07 235); stroke-width: 2.2; }
-  .h1 { --hc: oklch(84% 0.15 88); } .h2 { --hc: oklch(87% 0.02 250); } .h3 { --hc: oklch(74% 0.11 55); }
-  .heli .kaki, .heli .ekorr, .heli .tiang { fill: none; }
-  .heli .rotor { stroke-width: 3.4; stroke-linecap: round; transform-origin: 40px 6px; animation: putar 140ms linear infinite; }
-  .heli .ekorr { transform-origin: 86px 31px; animation: putar 100ms linear infinite; }
-  .heli .nomor { stroke: none; font: 800 13px "Bricolage Grotesque", sans-serif; text-anchor: middle; fill: var(--ink); }
-  .heli .tali2 { width: 2px; height: 16px; background: var(--ink); margin-top: -2px; }
-  .heli .hn { max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 800 13px/1 "Plus Jakarta Sans", sans-serif; padding: 6px 10px; background: #fff; border: 2.5px solid var(--ink); box-shadow: 3px 3px 0 var(--ink); border-radius: 6px; animation: kibar 1.8s ease-in-out infinite; }
-  .h1 .hn { background: oklch(91% 0.13 95); }
-  /* heli 3 oleng, muter, jatuh (permintaan pemilik 00.41) */
-  .udara .h3 { animation: jatuh3 34s linear infinite; animation-delay: -12s; transform-origin: 50% 30%; }
-  @keyframes jatuh3 {
-    0% { transform: translateX(100vw); opacity: 1; }
-    38% { transform: translateX(62vw) rotate(0); }
-    42% { transform: translateX(58vw) rotate(-14deg); }
-    46% { transform: translateX(55vw) rotate(16deg); }
-    50% { transform: translateX(52vw) rotate(-20deg); }
-    54% { transform: translateX(50vw) translateY(4vh) rotate(200deg); }
-    60% { transform: translateX(47vw) translateY(30vh) rotate(560deg); }
-    66% { transform: translateX(45vw) translateY(80vh) rotate(900deg); opacity: 1; }
-    67%, 100% { transform: translateX(45vw) translateY(80vh) rotate(900deg); opacity: 0; }
-  }
-  @keyframes naikTurun { 50% { transform: translateY(-26px); } }
-  @media (max-width: 1279px) { .heli { display: none !important; } }
-  @media (prefers-reduced-motion: reduce) { .heli, .heli * { animation: none !important; } }
   /* panel kiri traktir kopi: hanya layar lebar */
   .papan { display: none !important; }
   @media (min-width: 1280px) {
@@ -510,11 +477,6 @@
     </div>
     <ol id="papanList"><li class="papanKosong">Memuat…</li></ol>
   </section>
-<div class="udara" aria-hidden="true">
-  <div class="heli h1" hidden><svg viewBox="0 0 96 64"><g class="garis"><path class="ekor" d="M54 30 L86 28 L86 33 L54 38 Z"/><path class="ekor" d="M81 19 L89 19 L88 31 L83 31 Z"/><path class="ekorr" d="M86 22 V40"/><path class="bd" d="M18 30 C18 20 28 15 40 15 C52 15 60 22 60 32 C60 40 52 44 40 44 L28 44 C22 44 18 38 18 30 Z"/><path class="kaca" d="M22 28 C22 22 28 18 36 18 L36 31 L22 31 Z"/><path class="kaki" d="M28 44 L26 52 M50 44 L52 52 M16 52 H62 C64 52 65 50 65 49"/><path class="tiang" d="M40 6 V15"/><path class="rotor" d="M8 6 H72"/><text class="nomor" x="46" y="35">1</text></g></svg><span class="tali2"></span><span class="hn"></span></div>
-  <div class="heli h2" hidden><svg viewBox="0 0 96 64"><g class="garis"><path class="ekor" d="M54 30 L86 28 L86 33 L54 38 Z"/><path class="ekor" d="M81 19 L89 19 L88 31 L83 31 Z"/><path class="ekorr" d="M86 22 V40"/><path class="bd" d="M18 30 C18 20 28 15 40 15 C52 15 60 22 60 32 C60 40 52 44 40 44 L28 44 C22 44 18 38 18 30 Z"/><path class="kaca" d="M22 28 C22 22 28 18 36 18 L36 31 L22 31 Z"/><path class="kaki" d="M28 44 L26 52 M50 44 L52 52 M16 52 H62 C64 52 65 50 65 49"/><path class="tiang" d="M40 6 V15"/><path class="rotor" d="M8 6 H72"/><text class="nomor" x="46" y="35">2</text></g></svg><span class="tali2"></span><span class="hn"></span></div>
-  <div class="heli h3" hidden><svg viewBox="0 0 96 64"><g class="garis"><path class="ekor" d="M54 30 L86 28 L86 33 L54 38 Z"/><path class="ekor" d="M81 19 L89 19 L88 31 L83 31 Z"/><path class="ekorr" d="M86 22 V40"/><path class="bd" d="M18 30 C18 20 28 15 40 15 C52 15 60 22 60 32 C60 40 52 44 40 44 L28 44 C22 44 18 38 18 30 Z"/><path class="kaca" d="M22 28 C22 22 28 18 36 18 L36 31 L22 31 Z"/><path class="kaki" d="M28 44 L26 52 M50 44 L52 52 M16 52 H62 C64 52 65 50 65 49"/><path class="tiang" d="M40 6 V15"/><path class="rotor" d="M8 6 H72"/><text class="nomor" x="46" y="35">3</text></g></svg><span class="tali2"></span><span class="hn"></span></div>
-</div>
 <div class="langit" aria-hidden="true">
   <span class="angin a1"></span><span class="angin a2"></span><span class="angin a3"></span><span class="angin a4"></span>
   <div class="pesawat">
@@ -763,7 +725,6 @@
         li.append('Belum ada yang traktir. Jadi yang pertama di ', Object.assign(document.createElement('a'), { href: C.saweria || '#', target: '_blank', rel: 'noopener', textContent: 'Saweria' }), '?');
         ol.append(li); return;
       }
-      j.papan.slice(0, 3).forEach((d, i) => { const he = document.querySelector('.h' + (i + 1)); if (he) { he.querySelector('.hn').textContent = d.nama; he.hidden = false; } });
       j.papan.forEach((d, i) => {
         const li = document.createElement('li');
         const rp = Object.assign(document.createElement('span'), { className: 'rp', textContent: 'Rp' + Number(d.total).toLocaleString('id-ID') });
