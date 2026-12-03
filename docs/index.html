@@ -111,6 +111,7 @@
   .go:hover { background: var(--accent-press); }
   .go:active { transform: translateY(1px); }
   .go:disabled { background: var(--border); color: var(--muted); cursor: default; transform: none; }
+  .go.tunggu { opacity: .72; cursor: help; }
   .catatanVip { margin: 0 0 var(--s3); font-size: var(--t-s); color: var(--vip-ink); background: oklch(96% 0.05 88); border-radius: var(--r-s); padding: var(--s3); }
   .msg { display: none; margin-top: var(--s3); padding: var(--s3) var(--s4); border-radius: var(--r-s); font-weight: 600; }
   .msg.ok { display: block; background: var(--success-soft); color: var(--success); }
@@ -687,7 +688,10 @@
   const detik = (s) => { s = String(s || '').trim(); if (!s) return ''; return s.split(':').map(Number).reduce((a, b) => a * 60 + b, 0); };
   const toB64 = (f) => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1]); r.onerror = no; r.readAsDataURL(f); });
 
-  function show(k, t) { const m = $('msg'); m.className = 'msg ' + k; m.textContent = t; if (k === 'ok' && /saluran/.test(t) && C.saluran) { const l = document.createElement('a'); l.href = C.saluran; l.target = '_blank'; l.rel = 'noopener'; l.textContent = 'Buka saluran'; m.append(' ', l); } }
+  function show(k, t) { const m = $('msg'); m.className = 'msg ' + k; m.textContent = t; if (k === 'ok' && /saluran/.test(t) && C.saluran) { const l = document.createElement('a'); l.href = C.saluran; l.target = '_blank'; l.rel = 'noopener'; l.textContent = 'Buka saluran'; m.append(' ', l); } m.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
+  // 3 Des 23.35 (abang: "tombol VIP antri gak ada feedback"): tombol yang disabled diam saja kalau dipencet → sekarang tetap bisa dipencet & menjelaskan kenapa harus nunggu.
+  const tunggu = (teks, alasan) => { const g = $('go'); g.disabled = false; g.classList.add('tunggu'); g.textContent = teks; g.dataset.tunggu = alasan; };
+  const bebas = () => { const g = $('go'); g.classList.remove('tunggu'); delete g.dataset.tunggu; };
   function hideMsg() { $('msg').className = 'msg'; }
 
   // antrian: tampilkan jumlah & status request sendiri
@@ -699,14 +703,14 @@
     try {
       if (reqId) {
         const j = await (await fetch(`${C.api}?aksi=cek&id=${encodeURIComponent(reqId)}&perangkat=${dev}`)).json();
-        if (j.ok && j.status === 'bayar') { $('go').disabled = true; $('go').textContent = 'Menunggu saweran dicek'; $('q').textContent = ''; tampilBayar(reqId); return; }
+        if (j.ok && j.status === 'bayar') { tunggu('Menunggu saweran dicek', `Request VIP kamu (kode ${reqId}) lagi nunggu saweran. Nyawer di Saweria pakai kode itu di kolom Pesan, nanti otomatis masuk antrian VIP (dicek tiap beberapa menit).`); $('q').textContent = ''; tampilBayar(reqId); return; }
         tampilBayar('');
-        if (j.ok && j.status === 'baru') { $('go').disabled = true; $('go').textContent = j.vip ? `VIP, urutan ke-${j.antrian}` : `Antrian ke-${j.antrian}`; $('q').textContent = j.vip === 'cari' ? 'Axel lagi nyariin videonya, paling lama 3 jam. Stikernya nanti muncul di saluran.' : j.vip ? 'Saweran sudah masuk. Stikermu jadi sekitar 30 menit lagi.' : 'Biasanya jadi dalam 1–2 jam, tergantung antrian. Setelah jadi, kamu bisa kirim lagi.'; return; }
+        if (j.ok && j.status === 'baru') { tunggu(j.vip ? `VIP, urutan ke-${j.antrian}` : `Antrian ke-${j.antrian}`, `Kamu masih punya 1 request yang lagi dikerjain (kode ${reqId}). Satu perangkat satu request ya, tunggu yang ini jadi dulu, nanti tombolnya bisa dipakai lagi.`); $('q').textContent = j.vip === 'cari' ? 'Axel lagi nyariin videonya, paling lama 3 jam. Stikernya nanti muncul di saluran.' : j.vip ? 'Saweran sudah masuk. Stikermu jadi sekitar 30 menit lagi.' : 'Biasanya jadi dalam 1–2 jam, tergantung antrian. Setelah jadi, kamu bisa kirim lagi.'; return; }
         if (j.ok && j.status === 'selesai') show('ok', 'Stikermu sudah jadi. Cek saluran ya.');
         else if (j.ok && j.status === 'ditolak') show('err', 'Kirimanmu tidak bisa diposting. Coba video lain.');
         reqId = ''; simpan('');
       }
-      $('go').disabled = false; tampil();
+      $('go').disabled = false; bebas(); tampil();
       const s = await (await fetch(`${C.api}?aksi=status`)).json();
       if (s.ok) $('q').textContent = s.antrian ? `${s.antrian} kiriman sedang antri` : 'Antrian sedang kosong.';
     } catch {}
@@ -737,6 +741,7 @@
   muatPapan();
 
   $('go').onclick = async () => {
+    if ($('go').dataset.tunggu) { show('err', $('go').dataset.tunggu); return; }
     if (!C.api) { show('err', 'Server belum siap. Coba lagi nanti.'); return; }
     const body = { perangkat: dev, nama: $('nama').value.trim() };
     const s = sumber();
