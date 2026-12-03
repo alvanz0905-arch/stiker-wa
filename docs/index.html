@@ -513,7 +513,7 @@
     const pn = $({ up: 'pUp', link: 'pLink', cari: 'pCari' }[s]); pn.classList.remove('muncul'); void pn.offsetWidth; pn.classList.add('muncul');
     const vip = mode === 'cari' || mode === 'cepat';
     $('catatanVip').classList.toggle('hide', !vip);
-    if (!$('go').disabled) $('go').textContent = mode === 'cari' ? 'Minta dicariin' : vip ? 'Kirim sebagai VIP' : 'Kirim ke antrian';
+    if (!$('go').disabled && !$('go').dataset.tunggu) $('go').textContent = mode === 'cari' ? 'Minta dicariin' : vip ? 'Kirim sebagai VIP' : 'Kirim ke antrian';
   };
   const pilih = (m) => {
     mode = m;
